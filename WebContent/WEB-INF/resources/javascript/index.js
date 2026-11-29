@@ -1816,7 +1816,7 @@ function processUserSelectionData(whatToProcess, dataToProcess) {
 						case 'AFGHANISTAN_T20':
 							processCricketProcedures('POPULATE-NEXT_TO_BAT');
 							break;
-						case 'ICC_BIG_SCREEN': case 'ICC_BIGSCREEN_DOAD_SCORING': case 'ICC_BIGSCREEN_DOAD_VIZ_SCORING': 
+						case 'ICC_BIG_SCREEN': case 'ICC_BIGSCREEN_DOAD_SCORING': case 'ICC_BIGSCREEN_DOAD_VIZ_SCORING':  case 'ILT20_BIGSCREEN':
 							processCricketProcedures('POPULATE-ICC_TEAM-BOUNDARY');
 							break;
 					}

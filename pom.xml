@@ -8,7 +8,7 @@
 
     <groupId>NewCricketOutput</groupId>
     <artifactId>NewCricketOutput</artifactId>
-    <version>4.119</version>
+    <version>4.126</version>
     <packaging>war</packaging>
 
     <name>NewCricketOutput</name>
@@ -27,6 +27,12 @@
             <artifactId>NewCricketLibrary</artifactId>
             <version>4.62</version>
         </dependency>
+
+		<dependency>
+		    <groupId>com.fasterxml.jackson.core</groupId>
+		    <artifactId>jackson-databind</artifactId>
+		    <version>2.17.2</version>
+		</dependency>
 
 		<dependency>
 		    <groupId>org.webjars</groupId> 

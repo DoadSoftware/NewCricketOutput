@@ -3,9 +3,14 @@ package com.cricket.broadcaster;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.Month;
@@ -14,6 +19,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import jakarta.xml.bind.JAXBContext;
@@ -43,14 +49,21 @@ import com.cricket.model.Review;
 import com.cricket.model.Setup;
 import com.cricket.model.Sponsor;
 import com.cricket.containers.Infobar;
+import com.cricket.containers.LeaderBoardPlayer;
 import com.cricket.containers.Scene;
 import com.cricket.controller.IndexController;
 import com.cricket.util.CricketFunctions;
 import com.cricket.util.CricketUtil;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.net.http.HttpClient;
 
 public class ILT20_BIGSCREEN extends Scene{
 
+	public Player player;
+	public Team beltTeam;
 	private String status;
 	public Infobar infobar = new Infobar();
 	public List<String> this_data_str = new ArrayList<String>();
@@ -91,12 +104,16 @@ public class ILT20_BIGSCREEN extends Scene{
 	public String ILT20_ICONTEXT = "IMAGE*/Default/Essentials/IconText/";
 	public String ILT20_SPONSOR = "IMAGE*/Default/Essentials/Sponsors/";
 	public String ILT20_TEXTHIGHLIGHT = "IMAGE*/Default/Essentials/Text_Highlight/";
+	public String ILT20_BELT = "IMAGE*/Default/Essentials/Belts/";
 	
 	public String ILT20_LOCAL_PHOTO_PATH = "C:\\\\Images\\\\ILT20\\\\Photos\\\\";
 	public String ILT20_PHOTO_PATH = "\\c\\Images\\ILT20\\Photos\\";
 	
 	public int which_side = 1,current_layer=0,count = 1,loop_value = 0,video_count = 0,video_layer = 1,inning_no = 0,row_id=0,subrow_id=0;
 	public boolean is_video_onScreen = false;
+	
+	private static final HttpClient CLIENT = HttpClient.newHttpClient();
+	private static final ObjectMapper MAPPER = new ObjectMapper();
 	
 	public ILT20_BIGSCREEN() {
 		super();
@@ -313,7 +330,7 @@ public class ILT20_BIGSCREEN extends Scene{
 		case "POPULATE-ICC_BATSMAN-STATS": case "POPULATE-ICC_BOWLER-STATS": case "POPULATE-DLS": case "POPULATE-PHASESCORE_ICC":case "POPULATE_ICC_PP1":case "POPULATE_ICC_PP2":case "POPULATE_ICC_PP3":
 		case "POPULATE-BATSMAN_STYLE": case "POPULATE-BOWLER_STYLE": case "POPULATE-SPEED": case "POPULATE-RESULTS": case "POPULATE-PHASE_COMPARISON_ICC":
 		case "POPULATE-STRATEGIC_TIME_OUT": case "PLAY-STRATEGIC_TIME_OUT-CLOCK": case "CHANGE_ON-IMPACT":
-		case "POPULATE-MATCH_PROMO": case "POPULATE-NEXT_TO_BAT":
+		case "POPULATE-MATCH_PROMO": case "POPULATE-NEXT_TO_BAT": case "POPULATE-BELT":
 		case "POPULATE-L3-PLAYERPROFILEBAT": case "POPULATE-L3-PLAYERPROFILE": case "POPULATE-THIS_OVER_ICC":
 			
 		case "ANIMATE_IN_SPEED_SECOND_BROADCASTER":
@@ -332,6 +349,12 @@ public class ILT20_BIGSCREEN extends Scene{
 					CutBack(print_writer, whatToProcess);
 					
 					which_graphics_onscreen = "SPEED";
+					break;
+				case "POPULATE-BELT":
+					which_side = (!which_graphics_onscreen.isEmpty() ? 2 : 1);
+					previousData = valueToProcess;
+					System.out.println("valueToProcess = " + valueToProcess);
+					populateBelt(print_writer, valueToProcess.split(",")[0],config,cricketService);
 					break;
 				case "POPULATE-SPEED":
 					which_side = (!which_graphics_onscreen.isEmpty() ? 2 : 1);
@@ -396,17 +419,17 @@ public class ILT20_BIGSCREEN extends Scene{
 					populateFFLineupILT(print_writer,Integer.valueOf(valueToProcess.split(",")[0]),match, session_selected_broadcaster, config);
 					break;
 				case "CHANGE_ON-IMPACT":
-					which_side = (!which_graphics_onscreen.isEmpty() ? 2 : 1);
-					System.out.println(previousData);
-					populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[1]), 
-							match , cricketService, session_selected_broadcaster, config);
-					TimeUnit.MILLISECONDS.sleep(100);
+//					which_side = (!which_graphics_onscreen.isEmpty() ? 2 : 1);
+//					System.out.println(previousData);
+//					populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[1]), 
+//							match , cricketService, session_selected_broadcaster, config);
+//					TimeUnit.MILLISECONDS.sleep(100);
 					break;
 					
 				case "POPULATE-IMPACT":
 					which_side = (!which_graphics_onscreen.isEmpty() ? 2 : 1);
 					previousData = valueToProcess;
-					populateImpactPlayer(print_writer,Integer.valueOf(valueToProcess.split(",")[0]),Integer.valueOf(valueToProcess.split(",")[2]), 
+					populateImpactPlayer(print_writer,Integer.valueOf(valueToProcess.split(",")[0]),Integer.valueOf(previousData.split(",")[2]),Integer.valueOf(valueToProcess.split(",")[1]), 
 							match , cricketService, session_selected_broadcaster, config);
 					TimeUnit.MILLISECONDS.sleep(100);
 					break;
@@ -836,7 +859,7 @@ public class ILT20_BIGSCREEN extends Scene{
 		case "ANIMATE-IN-POINTSTABLE": case "ANIMATE-HAT_TRICK_BALL":case"ANIMATE-HAT_TRICK":case "ANIMATE-PP1":case "ANIMATE-PP2":case "ANIMATE-PP3": 
 		case "ANIMATE-IN-BATSMAN_STYLE": case "ANIMATE-IN-BOWLER_STYLE": case "ANIMATE-IN-SPEED": case "ANIMATE-IN-RESULTS": case "ANIMATE-IN-PHASE_COMPARISON_ICC":
 		case "ANIMATE-IN-STRATEGIC_TIME_OUT": case "ANIMATE-IN-FF_LINEUP_ILT": case "ANIMATE-PLAYING_XI-CHANGE-ON": case "ANIMATE-IN-IMPACT": case "ANIMATE-IN-IMPACT_CHANGE_ON":
-		case "ANIMATE-IN-MATCH_PROMO":
+		case "ANIMATE-IN-MATCH_PROMO": case "ANIMATE-IN-BELT":
 			switch (whatToProcess.toUpperCase()) {
 			case "ANIMATE-IN-CANCEL":
 				current_layer = 5-current_layer;
@@ -955,19 +978,19 @@ public class ILT20_BIGSCREEN extends Scene{
 				which_graphics_onscreen = "STRATEGIC_TIME_OUT";
 				break;
 			case "ANIMATE-IN-IMPACT_CHANGE_ON":
-				ChangeOn(print_writer, whatToProcess);
-				TimeUnit.MILLISECONDS.sleep(3000);
-				which_side = 1;
-				populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[1])
-						, match , cricketService, session_selected_broadcaster, config);
-				CutBack(print_writer, whatToProcess);
-				which_graphics_onscreen = "IMPACT";
+//				ChangeOn(print_writer, whatToProcess);
+//				TimeUnit.MILLISECONDS.sleep(3000);
+//				which_side = 1;
+//				populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[1])
+//						, match , cricketService, session_selected_broadcaster, config);
+//				CutBack(print_writer, whatToProcess);
+//				which_graphics_onscreen = "IMPACT";
 				break;
 			case "ANIMATE-IN-IMPACT":
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
-				populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[2])
+				populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[2]),Integer.valueOf(previousData.split(",")[1])
 						, match , cricketService, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
 				which_graphics_onscreen = "IMPACT";
@@ -1042,6 +1065,15 @@ public class ILT20_BIGSCREEN extends Scene{
 				CutBack(print_writer, whatToProcess);
 				
 				which_graphics_onscreen = "ICC_TEAM-BOUNDARY";
+				break;
+			case "ANIMATE-IN-BELT":
+				ChangeOn(print_writer, whatToProcess);
+				TimeUnit.MILLISECONDS.sleep(3000);
+				which_side = 1;
+				populateBelt(print_writer,previousData.split(",")[0],config,cricketService);
+				CutBack(print_writer, whatToProcess);
+				
+				which_graphics_onscreen = "BELT";
 				break;
 			case "ANIMATE-IN-TARGETFULL_ICC":
 				ChangeOn(print_writer, whatToProcess);
@@ -1516,6 +1548,7 @@ public class ILT20_BIGSCREEN extends Scene{
 					case "DLS":case "H2H_ICC":case "PHASESCORE_ICC": case "IMG_LINE2FREE_ICC":case "HAT_TRICK_BALL":case "HAT_TRICK": case "BATSMAN_STYLE": case "BOWLER_STYLE":
 					case "LTPLAYERPROFILEBAT": case "L3PLAYERPROFILE": case "OUT_NOT_DECISION": case "SPEED": case "MATCHID_WITH_IMG_ICC": case "PP1": case "PP2": case "PP3":
 					case "RESULTS": case "PHASE_COMPARISON_ICC": case "STRATEGIC_TIME_OUT": case "FF_LINEUP_ILT": case "IMPACT": case "NEXT_TO_BAT": case "FF_MATCH_PROMO":
+					case "BELT":	
 					
 						if(!which_graphics_onscreen.equalsIgnoreCase("LOGO")) {
 							processAnimation("FRONT", print_writer, "LogoAnimation", "SHOW 0.0");
@@ -1605,7 +1638,7 @@ public class ILT20_BIGSCREEN extends Scene{
 			
 //			previewCommand = "anim_Change$Header 1.720 anim_Change$Header$Header 1.720 anim_Change$Header$Header$Change_Out 0.760 "
 //					+ "anim_Change$Header$Header$Change_In 1.720 anim_Change$Footer 0.900 anim_Change$Footer$Change_Out 0.500 anim_Change$Footer$Change_In 0.900";
-//			
+			
 //			switch (which_graphics_onscreen) {
 //			case "MATCHID_ICC":
 //				previewCommand = previewCommand + " anim_Change$Ident 1.800 anim_Change$Ident$Change_Out 0.800 anim_Change$Ident$Change_In 1.800";
@@ -1716,34 +1749,65 @@ public class ILT20_BIGSCREEN extends Scene{
 //				previewCommand = previewCommand + " anim_Change$LineUp 2.420 anim_Change$LineUp$Change_Out 0.680 anim_Change$LineUp$Change_In 2.420";
 //				break;
 //			}
-//			
-//			switch (whatToProcess) {
-//			case "POPULATE-MATCHID_ICC":
-//				previewCommand = previewCommand + " anim_Change$Ident 1.800 anim_Change$Ident$Change_Out 0.800 anim_Change$Ident$Change_In 1.800";
-//				break;
-//			case "POPULATE-L3-PLAYERPROFILEBAT": case "POPULATE-L3-PLAYERPROFILE":
+			
+			switch (whatToProcess) {
+			case "POPULATE-BELT":
+				previewCommand = " anim_BigScreen$Change 2.500 anim_BigScreen$Change$Change_Out 2.500 anim_BigScreen$Change$Change_Out$Essentials 2.500 "
+						+ "anim_BigScreen$Change$Change_Out$TopLogo 2.500 anim_BigScreen$Change$Change_Out$Header 2.500 anim_BigScreen$Change$Change_Out$Main 2.500 "
+						+ "anim_BigScreen$Change$Change_Out$Footer 2.500 ";
+				
+				previewCommand = previewCommand + "anim_BigScreen$Change$Change_In 2.500 anim_BigScreen$Change$Change_In$Essentials 2.500 anim_BigScreen$Change$Change_In$Essentials$In 2.500 "
+						+ "anim_BigScreen$Change$Change_In$TopLogo 2.500 anim_BigScreen$Change$Change_In$TopLogo$In 2.500 anim_BigScreen$Change$Change_In$Header 2.500 "
+						+ "anim_BigScreen$Change$Change_In$Header$In 2.500 anim_BigScreen$Change$Change_In$Main 2.500 "
+						+ "anim_BigScreen$Change$Change_In$Main$In 2.500 anim_BigScreen$Change$Change_In$Footer 2.500 anim_BigScreen$Change$Change_In$Footer$In 2.500 "
+						+ "anim_BigScreen$Change$Wipe 0.0";
+				break;
+			case "POPULATE-MATCHID_ICC": case "POPULATE-ICC_QUICKHOWOUT": case "POPULATE-BS_HOWOUT": case "POPULATE-MILESTONE_ICC":
+			case "POPULATE-ICC_BATSMAN-STATS": case "POPULATE-ICC_BOWLER-STATS": case "POPULATE-LINEUP_ICC": case "POPULATE-ICC_TEAM-BOUNDARY":
+			case "POPULATE-TARGET_WITH_IMG_ICC": case "POPULATE-EQUATION_ICC": case "POPULATE-DLS": case "POPULATE-L3-PLAYERPROFILEBAT":
+			case "POPULATE-L3-PLAYERPROFILE":  case "POPULATE-ICC_MATCHSUMMARY": case "POPULATE-FREETEXT3LINE_ICC": case "POPULATE-RESULTS":
+			case "POPULATE-STRATEGIC_TIME_OUT": case "POPULATE-NEXT_TO_BAT": case "POPULATE-IMPACT": case "CHANGE_ON-IMPACT":
+			case "POPULATE-PARTNERSHIP_ICC": case "POPULATE-MATCH_PROMO": //case "POPULATE-BELT":
+				previewCommand = previewCommand + " anim_BigScreen$In_Out$Essentials 0.320 anim_BigScreen$In_Out$Essentials$In 0.320 "
+						+ "anim_BigScreen$In_Out$Header 0.320 anim_BigScreen$In_Out$Header$In 0.320 anim_BigScreen$In_Out$TopLogo 0.320 "
+						+ "anim_BigScreen$In_Out$TopLogo$In 0.320 anim_BigScreen$In_Out$Main 0.320 anim_BigScreen$In_Out$Main$In 0.320 "
+						+ "anim_BigScreen$In_Out$Footer 0.320 anim_BigScreen$In_Out$Footer$In 0.320 "
+						+ "anim_BigScreen$Change$Change_In$Essentials 0.320 anim_BigScreen$Change$Change_In$Essentials$In 0.320 "
+						+ "anim_BigScreen$Change$Change_In$Header 0.320 anim_BigScreen$Change$Change_In$Header$In 0.320 anim_BigScreen$Change$Change_In$TopLogo 0.320 "
+						+ "anim_BigScreen$Change$Change_In$TopLogo$In 0.320 anim_BigScreen$Change$Change_In$Main 0.320 anim_BigScreen$Change$Change_In$Main$In 0.320 "
+						+ "anim_BigScreen$Change$Change_In$Footer 0.320 anim_BigScreen$Change$Change_In$Footer$In 0.320 anim_BigScreen$Change$Change_Out$Main$Out 0.320 "
+						+ "anim_BigScreen$Change$Change_Out$Footer$Out 0.320 anim_BigScreen$Change$Change_Out$TopLogo$Out 0.320 anim_BigScreen$Change$Change_Out$Header$Out 0.320";
+				break;
+//			case "POPULATE-L3-PLAYERPROFILEBAT": case "POPULATE-L3-PLAYERPROFILE": 
 //				if(!which_graphics_onscreen.equalsIgnoreCase("LTPLAYERPROFILEBAT") && !which_graphics_onscreen.equalsIgnoreCase("L3PLAYERPROFILE")){
 //					previewCommand = previewCommand + " anim_Change$Profile 1.800 anim_Change$Profile$Change_Out 0.800 anim_Change$Profile$Change_In 1.800";
 //				}
 //				break;	
-//			case "POPULATE-LINEUP_ICC":
-//				previewCommand = previewCommand + " anim_Change$Team 1.800 anim_Change$Team$Change_Out 0.800 anim_Change$Team$Change_In 1.900";
-//				break;
-//			case "POPULATE-EXTRAS_ICC":
-//				previewCommand = previewCommand + " anim_Change$Extras 1.800 anim_Change$Extras$Change_Out 0.800 anim_Change$Extras$Change_In 1.800";
-//				break;
-//			case "POPULATE-INFOBAR_ICC":
-//				previewCommand = previewCommand + " anim_Change$InningsSummary 1.800 anim_Change$InningsSummary$Change_Out 0.800 anim_Change$InningsSummary$Change_In 1.800";
-//				break;
-//			case "POPULATE-LINEUPLONG_ICC": case "POPULATE-LONGLINEUP_ICC":
-//				previewCommand = previewCommand + " anim_Change$ScoreCard 2.320 anim_Change$ScoreCard$Change_Out 0.800 anim_Change$ScoreCard$Change_In 2.320";
-//				break;
-//			case "POPULATE-DECISION":
-//				previewCommand = previewCommand + " anim_Change$DecisionPending 1.600 anim_Change$DecisionPending$Change_Out 0.600 anim_Change$DecisionPending$Change_In 1.600";
-//				break;
-//			case "POPULATE-OUT_NOT_DECISION":
-//				previewCommand = previewCommand + " anim_Change$Decision 1.800 anim_Change$Decision$Change_Out 0.600 anim_Change$Decision$Change_In 1.800";
-//				break;
+			case "POPULATE-FF_LINEUP_ILT":
+				previewCommand = previewCommand + " anim_BigScreen$Change$Change_In$Essentials 0.320 anim_BigScreen$Change$Change_In$Essentials$In 0.320 "
+						+ "anim_BigScreen$Change$Change_In$Header 0.320 anim_BigScreen$Change$Change_In$Header$In 0.320 anim_BigScreen$Change$Change_In$TopLogo 0.320 "
+						+ "anim_BigScreen$Change$Change_In$TopLogo$In 0.320 anim_BigScreen$Change$Change_In$Main 0.320 anim_BigScreen$Change$Change_In$Main$In 0.320 "
+						+ "anim_BigScreen$Change$Change_In$Footer 0.320 anim_BigScreen$Change$Change_In$Footer$In 0.320 anim_BigScreen$Change$Change_Out 0.320 "
+						+ "anim_BigScreen$Change$Change_Out$Essentials 0.320 anim_BigScreen$Change$Change_Out$Header 0.320 anim_BigScreen$Change$Change_Out$TopLogo 0.320 "
+						+ "anim_BigScreen$Change$Change_Out$Main 0.320 anim_BigScreen$Change$Change_Out$Main$Out 0.320 anim_BigScreen$Change$Change_Out$Footer 0.320 ";
+				
+				previewCommand = previewCommand + "LineUp$In_Out 6.300 LineUp$In_Out$Player 5.880 LineUp$In_Out$LineUp 6.300 LineUp$In_Out$LineUp$In 6.280 anim_BigScreen$In_Out 0.0";
+				break;
+			case "POPULATE-EXTRAS_ICC":
+				previewCommand = previewCommand + " anim_Change$Extras 1.800 anim_Change$Extras$Change_Out 0.800 anim_Change$Extras$Change_In 1.800";
+				break;
+			case "POPULATE-INFOBAR_ICC":
+				previewCommand = previewCommand + " anim_Change$InningsSummary 1.800 anim_Change$InningsSummary$Change_Out 0.800 anim_Change$InningsSummary$Change_In 1.800";
+				break;
+			case "POPULATE-LINEUPLONG_ICC": case "POPULATE-LONGLINEUP_ICC":
+				previewCommand = previewCommand + " anim_Change$ScoreCard 2.320 anim_Change$ScoreCard$Change_Out 0.800 anim_Change$ScoreCard$Change_In 2.320";
+				break;
+			case "POPULATE-DECISION":
+				previewCommand = previewCommand + " anim_Change$DecisionPending 1.600 anim_Change$DecisionPending$Change_Out 0.600 anim_Change$DecisionPending$Change_In 1.600";
+				break;
+			case "POPULATE-OUT_NOT_DECISION":
+				previewCommand = previewCommand + " anim_Change$Decision 1.800 anim_Change$Decision$Change_Out 0.600 anim_Change$Decision$Change_In 1.800";
+				break;
 //			case "POPULATE-DLS":
 //				previewCommand = previewCommand + " anim_Change$DLS_ParScore 1.800 anim_Change$DLS_ParScore$Change_Out 0.800 anim_Change$DLS_ParScore$Change_In 1.800";
 //				break;
@@ -1768,66 +1832,334 @@ public class ILT20_BIGSCREEN extends Scene{
 //			case "POPULATE-ICC_BATSMAN-STATS": case "POPULATE-ICC_BOWLER-STATS":
 //				previewCommand = previewCommand + " anim_Change$PlayerStat 1.800 anim_Change$PlayerStat$Change_Out 0.800 anim_Change$PlayerStat$Change_In 1.800";
 //				break;
-//			case "POPULATE-FOUR_ICC": case "POPULATE-WIDE_ICC": case "POPULATE-DUCK_ICC": case "POPULATE-WICKET_ICC":
-//			case "POPULATE-SIX_ICC": case "POPULATE-HAT_TRICK":case "POPULATE-HAT_TRICK_BALL": case "POPULATE-FREEHIT_ICC":
-//				previewCommand = previewCommand + " anim_Change$Hattrick 1.800 anim_Change$Hattrick$Change_Out 0.800 anim_Change$Hattrick$Change_In 1.800";
-//				break;
-//			case "POPULATE-LINE2FREE_ICC": case "POPULATE-IMG_LINE2FREE_ICC": case "POPULATE-FREETEXT_ICC":
-//				previewCommand = previewCommand + " anim_Change$FreeText 1.800 anim_Change$FreeText$Change_Out 0.800 anim_Change$FreeText$Change_In 1.800";
-//				break;
-//			case"POPULATE-MATCHID_WITH_IMG_ICC":
-//				previewCommand = previewCommand + " anim_Change$IdentImage 1.800 anim_Change$IdentImage$Change_Out 0.800 anim_Change$IdentImage$Change_In 1.800";
-//				break;
-//			case"POPULATE-SIX_DISTANCE_ICC":
-//				previewCommand = previewCommand + " anim_Change$SixDistance 1.800 anim_Change$SixDistance$Change_Out 0.800 anim_Change$SixDistance$Change_In 1.800";
-//				break;
-//			case"POPULATE-TEAMNAME_ICC":
-//				previewCommand = previewCommand + " anim_Change$TeamName 1.800 anim_Change$TeamName$Change_Out 0.800 anim_Change$TeamName$Change_In 1.800";
-//				break;
-//			case"POPULATE-TOSS_ICC":
-//				previewCommand = previewCommand + " anim_Change$Toss 1.800 anim_Change$Toss$Change_Out 0.800 anim_Change$Toss$Change_In 1.800";
-//				break;
-//			case"POPULATE-RUNRATE_ICC":
-//				previewCommand = previewCommand + " anim_Change$RunRates 1.800 anim_Change$RunRates$Change_Out 0.800 anim_Change$RunRates$Change_In 1.800";
-//				break;
-//			case"POPULATE-COMPARISON_ICC":
-//				previewCommand = previewCommand + " anim_Change$Comparison 1.800 anim_Change$Comparison$Change_Out 0.800 anim_Change$Comparison$Change_In 1.800";
-//				break;
-//			case"POPULATE-PROJECTED_BS":
-//				previewCommand = previewCommand + " anim_Change$ProjectedScore 1.800 anim_Change$ProjectedScore$Change_Out 0.800 anim_Change$ProjectedScore$Change_In 1.800";
-//				break;
-//			case "POPULATE_ICC_PP1": case "POPULATE_ICC_PP2": case "POPULATE_ICC_PP3":
-//				previewCommand = previewCommand + " anim_Change$PowerPlayField 1.800 anim_Change$PowerPlayField$Change_Out 0.800 anim_Change$PowerPlayField$Change_In 1.800";
-//				break;
-//			case "POPULATE-THIS_OVER_ICC":
-//				previewCommand = previewCommand + " anim_Change$ThisOver 1.800 anim_Change$ThisOver$Change_Out 0.800 anim_Change$ThisOver$Change_In 1.800";
-//				break;
-//			case "POPULATE-WEATHER_ICC":
-//				previewCommand = previewCommand + " anim_Change$Weather 1.800 anim_Change$Weather$Change_Out 0.800 anim_Change$Weather$Change_In 1.800";
-//				break;
-//			case "POPULATE-EQUATIONSHORT_ICC": case "POPULATE-TARGET_ICC":
-//				previewCommand = previewCommand + " anim_Change$BigEquation 1.800 anim_Change$BigEquation$Change_Out 0.800 anim_Change$BigEquation$Change_In 1.800";
-//				break;
-//			case "POPULATE-PHASESCORE_ICC":
-//				previewCommand = previewCommand + " anim_Change$PhaseScore 1.800 anim_Change$PhaseScore$Change_Out 0.800 anim_Change$PhaseScore$Change_In 1.800";
-//				break;
-//			case "POPULATE-BATSMAN_STYLE": case "POPULATE-BOWLER_STYLE":
-//				previewCommand = previewCommand + " anim_Change$PlayerStyle 1.800 anim_Change$PlayerStyle$Change_Out 0.800 anim_Change$PlayerStyle$Change_In 1.800";
-//				break;
-//			case "POPULATE-BUKH-POINTSTABLE":
-//				previewCommand = previewCommand + " anim_Change$Standings 1.800 anim_Change$Standings$Change_Out 0.800 anim_Change$Standings$Change_In 1.800";
-//				break;
+			case "POPULATE-FOUR_ICC": case "POPULATE-WIDE_ICC": case "POPULATE-DUCK_ICC": case "POPULATE-WICKET_ICC":
+			case "POPULATE-SIX_ICC": case "POPULATE-HAT_TRICK":case "POPULATE-HAT_TRICK_BALL": case "POPULATE-FREEHIT_ICC":
+				previewCommand = previewCommand + " anim_Change$Hattrick 1.800 anim_Change$Hattrick$Change_Out 0.800 anim_Change$Hattrick$Change_In 1.800";
+				break;
+			case "POPULATE-LINE2FREE_ICC": case "POPULATE-IMG_LINE2FREE_ICC": case "POPULATE-FREETEXT_ICC":
+				previewCommand = previewCommand + " anim_Change$FreeText 1.800 anim_Change$FreeText$Change_Out 0.800 anim_Change$FreeText$Change_In 1.800";
+				break;
+			case"POPULATE-MATCHID_WITH_IMG_ICC":
+				previewCommand = previewCommand + " anim_Change$IdentImage 1.800 anim_Change$IdentImage$Change_Out 0.800 anim_Change$IdentImage$Change_In 1.800";
+				break;
+			case"POPULATE-SIX_DISTANCE_ICC":
+				previewCommand = previewCommand + " anim_Change$SixDistance 1.800 anim_Change$SixDistance$Change_Out 0.800 anim_Change$SixDistance$Change_In 1.800";
+				break;
+			case"POPULATE-TEAMNAME_ICC":
+				previewCommand = previewCommand + " anim_Change$TeamName 1.800 anim_Change$TeamName$Change_Out 0.800 anim_Change$TeamName$Change_In 1.800";
+				break;
+			case"POPULATE-TOSS_ICC":
+				previewCommand = previewCommand + " anim_Change$Toss 1.800 anim_Change$Toss$Change_Out 0.800 anim_Change$Toss$Change_In 1.800";
+				break;
+			case"POPULATE-RUNRATE_ICC":
+				previewCommand = previewCommand + " anim_Change$RunRates 1.800 anim_Change$RunRates$Change_Out 0.800 anim_Change$RunRates$Change_In 1.800";
+				break;
+			case"POPULATE-COMPARISON_ICC":
+				previewCommand = previewCommand + " anim_Change$Comparison 1.800 anim_Change$Comparison$Change_Out 0.800 anim_Change$Comparison$Change_In 1.800";
+				break;
+			case"POPULATE-PROJECTED_BS":
+				previewCommand = previewCommand + " anim_Change$ProjectedScore 1.800 anim_Change$ProjectedScore$Change_Out 0.800 anim_Change$ProjectedScore$Change_In 1.800";
+				break;
+			case "POPULATE_ICC_PP1": case "POPULATE_ICC_PP2": case "POPULATE_ICC_PP3":
+				previewCommand = previewCommand + " anim_Change$PowerPlayField 1.800 anim_Change$PowerPlayField$Change_Out 0.800 anim_Change$PowerPlayField$Change_In 1.800";
+				break;
+			case "POPULATE-THIS_OVER_ICC":
+				previewCommand = previewCommand + " anim_Change$ThisOver 1.800 anim_Change$ThisOver$Change_Out 0.800 anim_Change$ThisOver$Change_In 1.800";
+				break;
+			case "POPULATE-WEATHER_ICC":
+				previewCommand = previewCommand + " anim_Change$Weather 1.800 anim_Change$Weather$Change_Out 0.800 anim_Change$Weather$Change_In 1.800";
+				break;
+			case "POPULATE-EQUATIONSHORT_ICC": case "POPULATE-TARGET_ICC":
+				previewCommand = previewCommand + " anim_Change$BigEquation 1.800 anim_Change$BigEquation$Change_Out 0.800 anim_Change$BigEquation$Change_In 1.800";
+				break;
+			case "POPULATE-PHASESCORE_ICC":
+				previewCommand = previewCommand + " anim_Change$PhaseScore 1.800 anim_Change$PhaseScore$Change_Out 0.800 anim_Change$PhaseScore$Change_In 1.800";
+				break;
+			case "POPULATE-BATSMAN_STYLE": case "POPULATE-BOWLER_STYLE":
+				previewCommand = previewCommand + " anim_Change$PlayerStyle 1.800 anim_Change$PlayerStyle$Change_Out 0.800 anim_Change$PlayerStyle$Change_In 1.800";
+				break;
+			case "POPULATE-BUKH-POINTSTABLE":
+				previewCommand = previewCommand + " anim_Change$Standings 1.800 anim_Change$Standings$Change_Out 0.800 anim_Change$Standings$Change_In 1.800";
+				break;
 //			case "POPULATE-RESULTS":
 //				previewCommand = previewCommand + " anim_Change$Results 1.800 anim_Change$Results$Change_Out 0.800 anim_Change$Results$Change_In 1.800";
 //				break;
-//			case "POPULATE-LINEUPIMAGE_ICC":
-//				previewCommand = previewCommand + " anim_Change$LineUp 2.420 anim_Change$LineUp$Change_Out 0.680 anim_Change$LineUp$Change_In 2.420";
-//				break;
-//			}
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER PREVIEW SCENE*/Default/gfx_BigScreen " + "C:/Temp/Preview.tga " + previewCommand + "\0", print_writers);
+			case "POPULATE-LINEUPIMAGE_ICC":
+				previewCommand = previewCommand + " anim_Change$LineUp 2.420 anim_Change$LineUp$Change_Out 0.680 anim_Change$LineUp$Change_In 2.420";
+				break;
+			}
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER PREVIEW SCENE*/Default/BigScreen/gfx_BigScreen " + "C:/Temp/Preview.tga " + previewCommand + "\0", print_writers);
 			
 		}
 	}
+	
+//	public void Previews(List<PrintWriter> print_writers, String whatToProcess) throws InterruptedException
+//	{
+//		System.out.println("whatToProcess" + " "+ whatToProcess);
+//		System.out.println("which_graphics_onscreen" + " " + which_graphics_onscreen);
+//		String previewCommand = "";
+//		
+//		if(which_side == 1) {
+//			
+//		}else if(which_side == 2) {
+//			switch (whatToProcess) {
+//			case "POPULATE-MATCHID_ICC": 
+//				previewCommand = "anim_BigScreen$In_Out 2.500 anim_BigScreen$In_Out$Essentials 2.500 anim_BigScreen$In_Out$Essentials$In 2.500 "
+//						+ "anim_BigScreen$In_Out$TopLogo 2.500 anim_BigScreen$In_Out$TopLogo$In 2.500 anim_BigScreen$In_Out$Header 2.500 "
+//						+ "anim_BigScreen$In_Out$Header$In 2.500 anim_BigScreen$In_Out$Main 2.500 anim_BigScreen$In_Out$Main 2.500 "
+//						+ "anim_BigScreen$In_Out$Change_In$Main$In 2.500 anim_BigScreen$In_Out$Footer 2.500 anim_BigScreen$In_Out$Footer$In 2.500 ";
+//				
+//				previewCommand = previewCommand + "anim_BigScreen$Change 2.500 anim_BigScreen$Change$Change_Out 2.500 anim_BigScreen$Change$Change_Out$Essentials 2.500 "
+//						+ "anim_BigScreen$Change$Change_Out$TopLogo 2.500 anim_BigScreen$Change$Change_Out$Header 2.500 anim_BigScreen$Change$Change_Out$Main 2.500 "
+//						+ "anim_BigScreen$Change$Change_Out$Footer 2.500 ";
+//				
+//				previewCommand = previewCommand + "anim_BigScreen$Change$Change_In 2.500 anim_BigScreen$Change$Change_In$Essentials 2.500 "
+//						+ "anim_BigScreen$Change$Change_In$TopLogo 2.500 anim_BigScreen$Change$Change_In$Header 2.500 anim_BigScreen$Change$Change_In$Main 2.500 "
+//						+ "anim_BigScreen$Change$Change_In$Main$In 2.500 anim_BigScreen$Change$Change_In$Footer 2.500";
+//				break;
+//			default:
+////				previewCommand = "anim_BigScreen$In_Out 2.500 anim_BigScreen$In_Out$Essentials 2.500 anim_BigScreen$In_Out$Essentials$In 2.500 "
+////						+ "anim_BigScreen$In_Out$TopLogo 2.500 anim_BigScreen$In_Out$TopLogo$In 2.500 anim_BigScreen$In_Out$Header 2.500 "
+////						+ "anim_BigScreen$In_Out$Header$In 2.500 anim_BigScreen$In_Out$Main 2.500 anim_BigScreen$In_Out$Main 2.500 "
+////						+ "anim_BigScreen$In_Out$Change_In$Main$In 2.500 anim_BigScreen$In_Out$Footer 2.500 anim_BigScreen$In_Out$Footer$In 2.500 ";
+//				
+//				previewCommand = "anim_BigScreen$Change 2.500 anim_BigScreen$Change$Change_Out 2.500 anim_BigScreen$Change$Change_Out$Essentials 2.500 "
+//						+ "anim_BigScreen$Change$Change_Out$TopLogo 2.500 anim_BigScreen$Change$Change_Out$Header 2.500 anim_BigScreen$Change$Change_Out$Main 2.500 "
+//						+ "anim_BigScreen$Change$Change_Out$Footer 2.500 ";
+//				
+//				previewCommand = previewCommand + "anim_BigScreen$Change$Change_In 2.500 anim_BigScreen$Change$Change_In$Essentials 2.500 anim_BigScreen$Change$Change_In$Essentials$In 2.500 "
+//						+ "anim_BigScreen$Change$Change_In$TopLogo 2.500 anim_BigScreen$Change$Change_In$TopLogo$In 2.500 anim_BigScreen$Change$Change_In$Header 2.500 "
+//						+ "anim_BigScreen$Change$Change_In$Header$In 2.500 anim_BigScreen$Change$Change_In$Main 2.500 "
+//						+ "anim_BigScreen$Change$Change_In$Main$In 2.500 anim_BigScreen$Change$Change_In$Footer 2.500 anim_BigScreen$Change$Change_In$Footer$In 2.500 "
+//						+ "anim_BigScreen$Change$Wipe 0.0";
+//				break;
+//			}
+//			
+////			previewCommand = "anim_Change$Header 1.720 anim_Change$Header$Header 1.720 anim_Change$Header$Header$Change_Out 0.760 "
+////					+ "anim_Change$Header$Header$Change_In 1.720 anim_Change$Footer 0.900 anim_Change$Footer$Change_Out 0.500 anim_Change$Footer$Change_In 0.900";
+////			
+////			switch (which_graphics_onscreen) {
+////			case "MATCHID_ICC":
+////				previewCommand = previewCommand + " anim_Change$Ident 1.800 anim_Change$Ident$Change_Out 0.800 anim_Change$Ident$Change_In 1.800";
+////				break;
+////			case "LTPLAYERPROFILEBAT": case "L3PLAYERPROFILE":
+////				previewCommand = previewCommand + " anim_Change$Profile 1.800 anim_Change$Profile$Change_Out 0.800 anim_Change$Profile$Change_In 1.800";
+////				break;	
+////			case "LINEUP_ICC":
+////				if(!whatToProcess.contains(which_graphics_onscreen)) {
+////					previewCommand = previewCommand + " anim_Change$Team 1.800 anim_Change$Team$Change_Out 0.800 anim_Change$Team$Change_In 1.900";
+////				}
+////				break;
+////			case "EXTRAS_ICC":
+////				previewCommand = previewCommand + " anim_Change$Extras 1.800 anim_Change$Extras$Change_Out 0.800 anim_Change$Extras$Change_In 1.800";
+////				break;
+////			case "INFO":
+////				previewCommand = previewCommand + " anim_Change$InningsSummary 1.800 anim_Change$InningsSummary$Change_Out 0.800 anim_Change$InningsSummary$Change_In 1.800";
+////				break;
+////			case "LINEUPLONG_ICC": case "LONGLINEUP_ICC":
+////				previewCommand = previewCommand + " anim_Change$ScoreCard 2.320 anim_Change$ScoreCard$Change_Out 0.800 anim_Change$ScoreCard$Change_In 2.300";
+////				break;
+////			case "DECISION":
+////				previewCommand = previewCommand + " anim_Change$DecisionPending 1.600 anim_Change$DecisionPending$Change_Out 0.600 anim_Change$DecisionPending$Change_In 1.600";
+////				break;
+////			case "OUT_NOT_DECISION":
+////				previewCommand = previewCommand + " anim_Change$Decision 1.800 anim_Change$Decision$Change_Out 0.600 anim_Change$Decision$Change_In 1.800";
+////				break;
+////			case "DLS":
+////				previewCommand = previewCommand + " anim_Change$DLS_ParScore 1.800 anim_Change$DLS_ParScore$Change_Out 0.800 anim_Change$DLS_ParScore$Change_In 1.800";
+////				break;
+////			case "MILESTONE_ICC":
+////				previewCommand = previewCommand + " anim_Change$Milestone 1.800 anim_Change$Milestone$Change_Out 0.600 anim_Change$Milestone$Change_In 1.800";
+////				break;
+////			case "LOGO":
+////				previewCommand = previewCommand + " anim_Change$Logo 1.800 anim_Change$Logo$Change_Out 0.600 anim_Change$Logo$Change_In 1.800";
+////				break;
+////			case "EQUATION_ICC": case "TARGETFULL_ICC":
+////				previewCommand = previewCommand + " anim_Change$Equation 1.800 anim_Change$Equation$Change_Out 0.800 anim_Change$Equation$Change_In 1.800";
+////				break;
+////			case "TARGET_IMG": case "EQUATION_IMG":
+////				previewCommand = previewCommand + " anim_Change$Target 1.800 anim_Change$Target$Change_Out 0.800 anim_Change$Target$Change_In 1.800";
+////				break;
+////			case "ICC_TEAM-BOUNDARY":
+////				previewCommand = previewCommand + " anim_Change$Boundaries 1.800 anim_Change$Boundaries$Change_Out 0.800 anim_Change$Boundaries$Change_In 1.800";
+////				break;
+////			case "ICC_QUICKHOWOUT":  case "MATCH_WICKET":
+////				previewCommand = previewCommand + " anim_Change$BatsmanOut 1.800 anim_Change$BatsmanOut$Change_Out 0.800 anim_Change$BatsmanOut$Change_In 1.800";
+////				break;
+////			case "ICC_BATSMAN-STATS": case "ICC_BOWLER-STATS":
+////				previewCommand = previewCommand + " anim_Change$PlayerStat 1.800 anim_Change$PlayerStat$Change_Out 0.800 anim_Change$PlayerStat$Change_In 1.800";
+////				break;
+////			case "ICC_MATCHSUMMARY":
+////				previewCommand = previewCommand + " anim_Change$InningsSummary 1.800 anim_Change$InningsSummary$Change_Out 0.800 anim_Change$InningsSummary$Change_In 1.800";
+////				break;
+////			case "FOUR_ICC": case "SIX_ICC": case "ICC_WICKET": case "ICC_WIDE": case "ICC_DUCK": 
+////			case "HAT_TRICK_BALL": case "HAT_TRICK": case "FREEHIT_ICC":
+////				previewCommand = previewCommand + " anim_Change$Hattrick 1.800 anim_Change$Hattrick$Change_Out 0.800 anim_Change$Hattrick$Change_In 1.800";
+////				break;
+////			case "IMG_LINE2FREE_ICC": case "LINE2FREE_ICC": case "FREETEXT_ICC":
+////				previewCommand = previewCommand + " anim_Change$FreeText 1.800 anim_Change$FreeText$Change_Out 0.800 anim_Change$FreeText$Change_In 1.800";
+////				break;
+////			case "MATCHID_WITH_IMG_ICC":
+////				previewCommand = previewCommand + " anim_Change$IdentImage 1.800 anim_Change$IdentImage$Change_Out 0.800 anim_Change$IdentImage$Change_In 1.800";
+////				break;	
+////			case "TEAMNAME_ICC":
+////				previewCommand = previewCommand + " anim_Change$TeamName 1.800 anim_Change$TeamName$Change_Out 0.800 anim_Change$TeamName$Change_In 1.800";
+////				break;
+////			case "TOSS_ICC":
+////				previewCommand = previewCommand + " anim_Change$Toss 1.800 anim_Change$Toss$Change_Out 0.800 anim_Change$Toss$Change_In 1.800";
+////				break;
+////			case "SIX_DISTANCE":
+////				previewCommand = previewCommand + " anim_Change$SixDistance 1.800 anim_Change$SixDistance$Change_Out 0.800 anim_Change$SixDistance$Change_In 1.800";
+////				break;
+////			case "RUNRATE_ICC":
+////				previewCommand = previewCommand + " anim_Change$RunRates 1.800 anim_Change$RunRates$Change_Out 0.800 anim_Change$RunRates$Change_In 1.800";
+////				break;
+////			case "COMPARISON_ICC":
+////				previewCommand = previewCommand + " anim_Change$Comparison 1.800 anim_Change$Comparison$Change_Out 0.800 anim_Change$Comparison$Change_In 1.800";
+////				break;
+////			case "PROJECTED_BS":
+////				previewCommand = previewCommand + " anim_Change$ProjectedScore 1.800 anim_Change$ProjectedScore$Change_Out 0.800 anim_Change$ProjectedScore$Change_In 1.800";
+////				break;
+////			case "PP1": case "PP2": case "PP3":
+////				previewCommand = previewCommand + " anim_Change$PowerPlayField 1.800 anim_Change$PowerPlayField$Change_Out 0.800 anim_Change$PowerPlayField$Change_In 1.800";
+////				break;
+////			case "THIS_OVER_ICC":
+////				previewCommand = previewCommand + " anim_Change$ThisOver 1.800 anim_Change$ThisOver$Change_Out 0.800 anim_Change$ThisOver$Change_In 1.800";
+////				break;
+////			case "WEATHER_ICC":
+////				previewCommand = previewCommand + " anim_Change$Weather 1.800 anim_Change$Weather$Change_Out 0.800 anim_Change$Weather$Change_In 1.800";
+////				break;
+////			case "EQUATIONSHORT_ICC": case "TARGET_ICC":
+////				previewCommand = previewCommand + " anim_Change$BigEquation 1.800 anim_Change$BigEquation$Change_Out 0.800 anim_Change$BigEquation$Change_In 1.800";
+////				break;
+////			case "PHASESCORE_ICC":
+////				previewCommand = previewCommand + " anim_Change$PhaseScore 1.800 anim_Change$PhaseScore$Change_Out 0.800 anim_Change$PhaseScore$Change_In 1.800";
+////				break;
+////			case "BATSMAN_STYLE": case "BOWLER_STYLE":
+////				previewCommand = previewCommand + " anim_Change$PlayerStyle 1.800 anim_Change$PlayerStyle$Change_Out 0.800 anim_Change$PlayerStyle$Change_In 1.800";
+////				break;
+////			case "POINTSTABLE":
+////				previewCommand = previewCommand + " anim_Change$Standings 1.800 anim_Change$Standings$Change_Out 0.800 anim_Change$Standings$Change_In 1.800";
+////				break;
+////			case "RESULTS":
+////				previewCommand = previewCommand + " anim_Change$Results 1.800 anim_Change$Results$Change_Out 0.800 anim_Change$Results$Change_In 1.800";
+////				break;
+////			case "LINEUPIMAGE_ICC":
+////				previewCommand = previewCommand + " anim_Change$LineUp 2.420 anim_Change$LineUp$Change_Out 0.680 anim_Change$LineUp$Change_In 2.420";
+////				break;
+////			}
+////			
+////			switch (whatToProcess) {
+////			case "POPULATE-MATCHID_ICC":
+////				previewCommand = previewCommand + " anim_Change$Ident 1.800 anim_Change$Ident$Change_Out 0.800 anim_Change$Ident$Change_In 1.800";
+////				break;
+////			case "POPULATE-L3-PLAYERPROFILEBAT": case "POPULATE-L3-PLAYERPROFILE":
+////				if(!which_graphics_onscreen.equalsIgnoreCase("LTPLAYERPROFILEBAT") && !which_graphics_onscreen.equalsIgnoreCase("L3PLAYERPROFILE")){
+////					previewCommand = previewCommand + " anim_Change$Profile 1.800 anim_Change$Profile$Change_Out 0.800 anim_Change$Profile$Change_In 1.800";
+////				}
+////				break;	
+////			case "POPULATE-LINEUP_ICC":
+////				previewCommand = previewCommand + " anim_Change$Team 1.800 anim_Change$Team$Change_Out 0.800 anim_Change$Team$Change_In 1.900";
+////				break;
+////			case "POPULATE-EXTRAS_ICC":
+////				previewCommand = previewCommand + " anim_Change$Extras 1.800 anim_Change$Extras$Change_Out 0.800 anim_Change$Extras$Change_In 1.800";
+////				break;
+////			case "POPULATE-INFOBAR_ICC":
+////				previewCommand = previewCommand + " anim_Change$InningsSummary 1.800 anim_Change$InningsSummary$Change_Out 0.800 anim_Change$InningsSummary$Change_In 1.800";
+////				break;
+////			case "POPULATE-LINEUPLONG_ICC": case "POPULATE-LONGLINEUP_ICC":
+////				previewCommand = previewCommand + " anim_Change$ScoreCard 2.320 anim_Change$ScoreCard$Change_Out 0.800 anim_Change$ScoreCard$Change_In 2.320";
+////				break;
+////			case "POPULATE-DECISION":
+////				previewCommand = previewCommand + " anim_Change$DecisionPending 1.600 anim_Change$DecisionPending$Change_Out 0.600 anim_Change$DecisionPending$Change_In 1.600";
+////				break;
+////			case "POPULATE-OUT_NOT_DECISION":
+////				previewCommand = previewCommand + " anim_Change$Decision 1.800 anim_Change$Decision$Change_Out 0.600 anim_Change$Decision$Change_In 1.800";
+////				break;
+////			case "POPULATE-DLS":
+////				previewCommand = previewCommand + " anim_Change$DLS_ParScore 1.800 anim_Change$DLS_ParScore$Change_Out 0.800 anim_Change$DLS_ParScore$Change_In 1.800";
+////				break;
+////			case "POPULATE-MILESTONE_ICC":
+////				previewCommand = previewCommand + " anim_Change$Milestone 1.800 anim_Change$Milestone$Change_Out 0.600 anim_Change$Milestone$Change_In 1.800";
+////				break;
+////			case "POPULATE-EQUATION_ICC": case "POPULATE-TARGETFULL_ICC":
+////				previewCommand = previewCommand + " anim_Change$Equation 1.800 anim_Change$Equation$Change_Out 0.800 anim_Change$Equation$Change_In 1.800";
+////				break;
+////			case "POPULATE-TARGET_WITH_IMG_ICC": case "POPULATE-EQUATION_WITH_IMG_ICC":
+////				previewCommand = previewCommand + " anim_Change$Target 1.800 anim_Change$Target$Change_Out 0.800 anim_Change$Target$Change_In 1.800";
+////				break;
+////			case "POPULATE-ICC_TEAM-BOUNDARY":
+////				previewCommand = previewCommand + " anim_Change$Boundaries 1.800 anim_Change$Boundaries$Change_Out 0.800 anim_Change$Boundaries$Change_In 1.800";
+////				break;
+////			case "POPULATE-ICC_MATCHSUMMARY":
+////				previewCommand = previewCommand + " anim_Change$InningsSummary 1.800 anim_Change$InningsSummary$Change_Out 0.800 anim_Change$InningsSummary$Change_In 1.800";
+////				break;
+////			case "POPULATE-BS_HOWOUT": case "POPULATE-ICC_QUICKHOWOUT":
+////				previewCommand = previewCommand + " anim_Change$BatsmanOut 1.800 anim_Change$BatsmanOut$Change_Out 0.800 anim_Change$BatsmanOut$Change_In 1.800";
+////				break;
+////			case "POPULATE-ICC_BATSMAN-STATS": case "POPULATE-ICC_BOWLER-STATS":
+////				previewCommand = previewCommand + " anim_Change$PlayerStat 1.800 anim_Change$PlayerStat$Change_Out 0.800 anim_Change$PlayerStat$Change_In 1.800";
+////				break;
+////			case "POPULATE-FOUR_ICC": case "POPULATE-WIDE_ICC": case "POPULATE-DUCK_ICC": case "POPULATE-WICKET_ICC":
+////			case "POPULATE-SIX_ICC": case "POPULATE-HAT_TRICK":case "POPULATE-HAT_TRICK_BALL": case "POPULATE-FREEHIT_ICC":
+////				previewCommand = previewCommand + " anim_Change$Hattrick 1.800 anim_Change$Hattrick$Change_Out 0.800 anim_Change$Hattrick$Change_In 1.800";
+////				break;
+////			case "POPULATE-LINE2FREE_ICC": case "POPULATE-IMG_LINE2FREE_ICC": case "POPULATE-FREETEXT_ICC":
+////				previewCommand = previewCommand + " anim_Change$FreeText 1.800 anim_Change$FreeText$Change_Out 0.800 anim_Change$FreeText$Change_In 1.800";
+////				break;
+////			case"POPULATE-MATCHID_WITH_IMG_ICC":
+////				previewCommand = previewCommand + " anim_Change$IdentImage 1.800 anim_Change$IdentImage$Change_Out 0.800 anim_Change$IdentImage$Change_In 1.800";
+////				break;
+////			case"POPULATE-SIX_DISTANCE_ICC":
+////				previewCommand = previewCommand + " anim_Change$SixDistance 1.800 anim_Change$SixDistance$Change_Out 0.800 anim_Change$SixDistance$Change_In 1.800";
+////				break;
+////			case"POPULATE-TEAMNAME_ICC":
+////				previewCommand = previewCommand + " anim_Change$TeamName 1.800 anim_Change$TeamName$Change_Out 0.800 anim_Change$TeamName$Change_In 1.800";
+////				break;
+////			case"POPULATE-TOSS_ICC":
+////				previewCommand = previewCommand + " anim_Change$Toss 1.800 anim_Change$Toss$Change_Out 0.800 anim_Change$Toss$Change_In 1.800";
+////				break;
+////			case"POPULATE-RUNRATE_ICC":
+////				previewCommand = previewCommand + " anim_Change$RunRates 1.800 anim_Change$RunRates$Change_Out 0.800 anim_Change$RunRates$Change_In 1.800";
+////				break;
+////			case"POPULATE-COMPARISON_ICC":
+////				previewCommand = previewCommand + " anim_Change$Comparison 1.800 anim_Change$Comparison$Change_Out 0.800 anim_Change$Comparison$Change_In 1.800";
+////				break;
+////			case"POPULATE-PROJECTED_BS":
+////				previewCommand = previewCommand + " anim_Change$ProjectedScore 1.800 anim_Change$ProjectedScore$Change_Out 0.800 anim_Change$ProjectedScore$Change_In 1.800";
+////				break;
+////			case "POPULATE_ICC_PP1": case "POPULATE_ICC_PP2": case "POPULATE_ICC_PP3":
+////				previewCommand = previewCommand + " anim_Change$PowerPlayField 1.800 anim_Change$PowerPlayField$Change_Out 0.800 anim_Change$PowerPlayField$Change_In 1.800";
+////				break;
+////			case "POPULATE-THIS_OVER_ICC":
+////				previewCommand = previewCommand + " anim_Change$ThisOver 1.800 anim_Change$ThisOver$Change_Out 0.800 anim_Change$ThisOver$Change_In 1.800";
+////				break;
+////			case "POPULATE-WEATHER_ICC":
+////				previewCommand = previewCommand + " anim_Change$Weather 1.800 anim_Change$Weather$Change_Out 0.800 anim_Change$Weather$Change_In 1.800";
+////				break;
+////			case "POPULATE-EQUATIONSHORT_ICC": case "POPULATE-TARGET_ICC":
+////				previewCommand = previewCommand + " anim_Change$BigEquation 1.800 anim_Change$BigEquation$Change_Out 0.800 anim_Change$BigEquation$Change_In 1.800";
+////				break;
+////			case "POPULATE-PHASESCORE_ICC":
+////				previewCommand = previewCommand + " anim_Change$PhaseScore 1.800 anim_Change$PhaseScore$Change_Out 0.800 anim_Change$PhaseScore$Change_In 1.800";
+////				break;
+////			case "POPULATE-BATSMAN_STYLE": case "POPULATE-BOWLER_STYLE":
+////				previewCommand = previewCommand + " anim_Change$PlayerStyle 1.800 anim_Change$PlayerStyle$Change_Out 0.800 anim_Change$PlayerStyle$Change_In 1.800";
+////				break;
+////			case "POPULATE-BUKH-POINTSTABLE":
+////				previewCommand = previewCommand + " anim_Change$Standings 1.800 anim_Change$Standings$Change_Out 0.800 anim_Change$Standings$Change_In 1.800";
+////				break;
+////			case "POPULATE-RESULTS":
+////				previewCommand = previewCommand + " anim_Change$Results 1.800 anim_Change$Results$Change_Out 0.800 anim_Change$Results$Change_In 1.800";
+////				break;
+////			case "POPULATE-LINEUPIMAGE_ICC":
+////				previewCommand = previewCommand + " anim_Change$LineUp 2.420 anim_Change$LineUp$Change_Out 0.680 anim_Change$LineUp$Change_In 2.420";
+////				break;
+////			}
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER PREVIEW SCENE*/Default/BigScreen/gfx_BigScreen " + "C:/Temp/Preview.tga " + previewCommand + "\0", print_writers);
+//			
+//		}
+//	}
 	
 	public void ChangeOn(List<PrintWriter> print_writers, String whatToProcess) throws InterruptedException
 	{
@@ -2086,6 +2418,11 @@ public class ILT20_BIGSCREEN extends Scene{
 	{
 		//processAnimation("FRONT", print_writers, "anim_Change$Header", "SHOW 0.0");
 		//processAnimation("FRONT", print_writers, "anim_Change$Footer", "SHOW 0.0");
+		
+		processAnimation("FRONT", print_writers, "anim_BigScreen$In_Out", "SHOW 2.500");
+		
+		
+		TimeUnit.MILLISECONDS.sleep(2000);
 		
 		processAnimation("FRONT", print_writers, "anim_BigScreen$Change", "SHOW 0.0");
 		
@@ -8958,6 +9295,270 @@ public class ILT20_BIGSCREEN extends Scene{
 		
 	}
 	
+	public void populateBelt(List<PrintWriter> print_writers, String WhichBelt,Configuration config,CricketService cricketService) throws InterruptedException, IOException 
+	{
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+				+ "*FUNCTION*Omo*vis_con SET 24\0", print_writers);
+		String Belt_name = "1";
+		int rowId = 0;
+		int plyrID = 0;
+		String fileName;
+		try {
+			System.out.println("WhichBelt.toUpperCase() ===================== " + WhichBelt.toUpperCase());
+			switch(WhichBelt.toUpperCase()) {
+			case "GREEN_BELT":
+				Belt_name = "1";
+				break;
+			case "WHITE_BELT":
+				Belt_name = "2";
+				break;
+			case "RED_BELT":
+				Belt_name = "3";
+				break;
+			case "BLUE_BELT":
+				Belt_name = "4";
+				break;	
+			}
+			getLeaderBoard(Belt_name);
+			
+			switch (WhichBelt.toUpperCase()) {
+			    case "GREEN_BELT": fileName = "C:\\Sports\\Cricket\\BigScreen\\LeaderBoard1.json"; break;
+			    case "WHITE_BELT": fileName = "C:\\Sports\\Cricket\\BigScreen\\LeaderBoard2.json"; break;
+			    case "RED_BELT":   fileName = "C:\\Sports\\Cricket\\BigScreen\\LeaderBoard3.json"; break;
+			    case "BLUE_BELT":  fileName = "C:\\Sports\\Cricket\\BigScreen\\LeaderBoard4.json"; break;
+			    default: throw new IllegalArgumentException("Unknown belt: " + WhichBelt);
+			}
+
+			List<LeaderBoardPlayer> players = LeaderBoardPlayer.readFile(fileName);
+
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+					+ "$RightPanel$Row0$English$txt_FirstName*GEOM*TEXT SET \0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+					+ "$RightPanel$Row0$English$txt_Points*GEOM*TEXT SET POINTS\0", print_writers);
+			
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$Belts$select_Belt"
+					+ "*FUNCTION*Omo*vis_con SET " + (WhichBelt.toUpperCase().equalsIgnoreCase("GREEN_BELT") ? "0" : WhichBelt.toUpperCase().equalsIgnoreCase("WHITE_BELT") ? "1" : 
+						WhichBelt.toUpperCase().equalsIgnoreCase("RED_BELT") ? "2" : "3") + "\0", print_writers);
+			
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$LeftPanelAll$IMG_Belt"
+					+ "*TEXTURE*IMAGE SET " + ILT20_BELT + (WhichBelt.toUpperCase().equalsIgnoreCase("GREEN_BELT") ? "Batter_Belt" : WhichBelt.toUpperCase().equalsIgnoreCase("WHITE_BELT") ? "Bowler_Belt" : 
+						WhichBelt.toUpperCase().equalsIgnoreCase("RED_BELT") ? "MVP_Belt" : "UAE_Belt") + "\0", print_writers);
+			
+			switch(WhichBelt.toUpperCase()) {
+			case "GREEN_BELT": case "WHITE_BELT":
+				
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+						+ "$RightPanel$TitleGrp$English$txt_FirstName*GEOM*TEXT SET DP WORLD ILT20\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+						+ "$RightPanel$TitleGrp$English$txt_LastName*GEOM*TEXT SET " + 
+						(WhichBelt.toUpperCase().equalsIgnoreCase("GREEN_BELT") ? "GREEN BELT" : "WHITE BELT") + "\0", print_writers);
+				
+				for (LeaderBoardPlayer p : players) {
+					rowId = rowId + 1;
+					if(rowId == 6) {
+						break;
+					}
+					for(Player pl : IndexController.session_players) {
+						if (Objects.equals(pl.getAe_Id(), p.playerId)) {
+						    player = pl;
+						    break;
+						}
+					}
+					System.out.println(p.playerId);
+					
+					//player = Players.stream().filter(plyr -> plyr.getAe_Id() == p.playerId).findAny().orElse(null);
+					
+					if (player != null) {
+
+					    final int teamID = player.getTeamId();
+					    Team team = cricketService.getTeams().stream().filter(tm -> tm.getTeamId() == teamID).findAny().orElse(null);
+					    beltTeam = team;
+					}
+					
+					//base colour
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + "ISPL" + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "ISPL" + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + "ISPL" + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$DataAll"
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "EVENT" + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Highlight"
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "EVENT" + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Name_grp"
+							+ "$English$FlagGrp*ACTIVE SET 1\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Name_grp"
+							+ "$Hindi$FlagGrp*ACTIVE SET 1\0", print_writers);
+					
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$NameGrp$txt_FirstName*GEOM*TEXT SET " + player.getFull_name() + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$FlagGrp$img-Flag*TEXTURE*IMAGE SET " + ILT20_FLAG + player.getNationality() + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$TeamGrp$txt_FirstName*GEOM*TEXT SET " + beltTeam.getTeamName1() + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Data$txt_Balls*GEOM*TEXT SET " + p.points + "\0", print_writers);
+					
+					if(rowId == 1) {
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Highlight"
+								+ "$Select_High*FUNCTION*Omo*vis_con SET 1\0", print_writers);
+						
+						if(config.getPrimaryIpAddress().equalsIgnoreCase("LOCALHOST")) {
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + beltTeam.getTeamName4() + "\\" + "LEFT\\" 
+									+ player.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + beltTeam.getTeamName4() + "\\" + "LEFT\\" 
+									+ player.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+						}else {
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + ILT20_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + ILT20_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH + beltTeam.getTeamName4() + "\\" 
+									+ "LEFT\\" + player.getPhoto() + CricketUtil.PNG_EXTENSION+ "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + ILT20_PHOTO_PATH + beltTeam.getTeamName4() 
+									+ "\\" + "LEFT\\" + player.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+						}
+					}else {
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Highlight"
+								+ "$Select_High*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+					}
+					
+				}
+				break;
+			case "RED_BELT": case "BLUE_BELT":
+				
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+						+ "$RightPanel$TitleGrp$English$txt_FirstName*GEOM*TEXT SET DP WORLD ILT20\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+						+ "$RightPanel$TitleGrp$English$txt_LastName*GEOM*TEXT SET " + 
+						(WhichBelt.toUpperCase().equalsIgnoreCase("RED_BELT") ? "RED BELT" : "BLUE BELT") + "\0", print_writers);
+				
+				for (LeaderBoardPlayer p : players) {
+					rowId = rowId + 1;
+					
+					if(rowId == 6) {
+						break;
+					}
+					//player = Players.stream().filter(plyr -> plyr.getAe_Id() == p.playerId).findAny().orElse(null);
+					
+					for(Player pl : IndexController.session_players) {
+						if (Objects.equals(pl.getAe_Id(), p.playerId)) {
+						    player = pl;
+						    break;
+						}
+					}
+					//player = Players.stream().filter(plyr -> plyr.getAe_Id() == p.playerId).findAny().orElse(null);
+					
+					if (player != null) {
+
+					    final int teamID = player.getTeamId();
+
+					    Team team = cricketService.getTeams().stream().filter(tm -> tm.getTeamId() == teamID).findAny().orElse(null);
+					    beltTeam = team;
+					}
+					
+					//team = Teams.stream().filter(tm -> tm.getTeamId() == player.getTeamId()).findAny().orElse(null);
+					
+					//base colour
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + "ISPL" + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "ISPL" + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + "ISPL" + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$DataAll"
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "EVENT" + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Highlight"
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "EVENT" + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Name_grp"
+							+ "$English$FlagGrp*ACTIVE SET 1\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Name_grp"
+							+ "$Hindi$FlagGrp*ACTIVE SET 1\0", print_writers);
+					
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$NameGrp$txt_FirstName*GEOM*TEXT SET " + player.getFull_name() + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$FlagGrp$img-Flag*TEXTURE*IMAGE SET " + ILT20_FLAG + player.getNationality() + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$TeamGrp$txt_FirstName*GEOM*TEXT SET " + beltTeam.getTeamName1() + "\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+							+ "$RightPanel$Main$Row" + rowId + "$Data$txt_Balls*GEOM*TEXT SET " + p.totalPoints + "\0", print_writers);
+					
+					
+					switch(WhichBelt.toUpperCase()) {
+					case "BLUE_BELT":
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+								+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$FlagGrp*ACTIVE SET 0\0", print_writers);
+						break;
+					case "RED_BELT":
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard"
+								+ "$RightPanel$Main$Row" + rowId + "$Name_grp$English$FlagGrp*ACTIVE SET 1\0", print_writers);
+						break;
+					}
+					
+					if(rowId == 1) {
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Highlight"
+								+ "$Select_High*FUNCTION*Omo*vis_con SET 1\0", print_writers);
+						
+						if(config.getPrimaryIpAddress().equalsIgnoreCase("LOCALHOST")) {
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + beltTeam.getTeamName4() + "\\" + "LEFT\\" 
+									+ player.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET "
+									+ ILT20_LOCAL_PHOTO_PATH + beltTeam.getTeamName4() + "\\" + "LEFT\\" 
+									+ player.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+						}else {
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + ILT20_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + ILT20_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+							
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player_Shadow*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH + beltTeam.getTeamName4() + "\\" 
+									+ "LEFT\\" + player.getPhoto() + CricketUtil.PNG_EXTENSION+ "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$PlayerImage$img_Player*TEXTURE*IMAGE SET " 
+									+ "\\\\" + config.getPrimaryIpAddress() + ILT20_PHOTO_PATH + beltTeam.getTeamName4() 
+									+ "\\" + "LEFT\\" + player.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+						}
+					}else {
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$gfx_Leaderboard$RightPanel$Main$Row" + rowId + "$Highlight"
+								+ "$Select_High*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+					}
+				}
+				break;	
+			}
+			
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+	}
+	
 	public void populateSpeed(List<PrintWriter> print_writers, String speed) throws InterruptedException, IOException 
 	{
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
@@ -8976,31 +9577,19 @@ public class ILT20_BIGSCREEN extends Scene{
 				+ "*GEOM*TEXT SET KPH\0", print_writers);
 	}
 	
-	public void populateImpactPlayer(List<PrintWriter> print_writers, int teamID, int playerid, MatchAllData match,
+	public void populateImpactPlayer(List<PrintWriter> print_writers, int teamID,int playerInid ,int playerOutid, MatchAllData match,
 			CricketService cricketService,String session_selected_broadcaster, Configuration config) {
 		String which_role = "";
 		String data = "";
 		
-		if(!which_graphics_onscreen.equalsIgnoreCase("IMPACT")) {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Icon$img_Icon*TEXTURE*IMAGE SET " +  ILT20_ICONS + "Impact" + "\0", print_writers);
-		}else {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Icon$img_Icon*TEXTURE*IMAGE SET " +  ILT20_ICONS + "SUB" + "\0", print_writers);
-		}
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+				+ "*FUNCTION*Omo*vis_con SET 23\0", print_writers);
 		
 		Team team = cricketService.getTeams().stream().filter(tm -> tm.getTeamId() == teamID).findAny().orElse(null);
-		Player playerData = cricketService.getAllPlayer().stream().filter(plyr -> plyr.getPlayerId() == playerid).findAny().orElse(null);
+		Player playerData = cricketService.getAllPlayer().stream().filter(plyr -> plyr.getPlayerId() == playerInid).findAny().orElse(null);
 		
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
-				+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
-				+ "*FUNCTION*Omo*vis_con SET 19\0", print_writers);
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
-				+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
-		
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-				+ "$LeftPanelAll$LogoAll$LogoGrp$Side1$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + team.getTeamBadge() + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Team$img_badges*TEXTURE*IMAGE SET " + ILT20_LOGO + team.getTeamBadge() + "\0", print_writers);
 		
 		//base colour
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
@@ -9010,101 +9599,205 @@ public class ILT20_BIGSCREEN extends Scene{
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
 				+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + team.getTeamBadge() + "\0", print_writers);
 		
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-				+ "$Player1$Flag$img_Flag*TEXTURE*IMAGE SET " + ILT20_FLAG + team.getTeamBadge() + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info4$img_Flag*TEXTURE*IMAGE SET " + ILT20_FLAG + playerData.getNationality() + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info4$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + team.getTeamBadge() + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info4$img_Text3*TEXTURE*IMAGE SET " + ILT20_TEXT3 + team.getTeamBadge() + "\0", print_writers);
 		
 		if (config.getPrimaryIpAddress().equalsIgnoreCase("LOCALHOST")) {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$1$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
 			
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + team.getTeamBadge() + "\\" + "LEFT\\" 
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$1$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + team.getTeamBadge() + "\\" + "LEFT\\" 
 					+ playerData.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
 		} else {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$1$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
 					+ "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
 			
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$1$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
 					+ team.getTeamBadge() + "\\" + "LEFT\\" + playerData.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
 		}
 		
 		
-		if(playerData.getSurname() != null) {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$PlayerName$txt_FirstName*GEOM*TEXT SET " + playerData.getFirstname() + "\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$PlayerName$txt_LastName*GEOM*TEXT SET " + playerData.getSurname() + "\0", print_writers);
-		}else {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$PlayerName$txt_FirstName*GEOM*TEXT SET " + playerData.getFirstname() + "\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$PlayerName$txt_LastName*GEOM*TEXT SET " + "" + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info4$txt_Info*GEOM*TEXT SET " + playerData.getTicker_name() + "\0", print_writers);
+		
+		//-------------------------------OUT--------------------------------------//
+		
+		Player playerDatas = cricketService.getAllPlayer().stream().filter(plyr -> plyr.getPlayerId() == playerOutid).findAny().orElse(null);
+		
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info5$img_Flag*TEXTURE*IMAGE SET " + ILT20_FLAG + playerDatas.getNationality() + "\0", print_writers);
+		
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info5$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + team.getTeamBadge() + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info5$img_Text3*TEXTURE*IMAGE SET " + ILT20_TEXT3 + team.getTeamBadge() + "\0", print_writers);
+		
+		if (config.getPrimaryIpAddress().equalsIgnoreCase("LOCALHOST")) {
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$2$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+			
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$2$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + team.getTeamBadge() + "\\" + "RIGHT\\" 
+					+ playerDatas.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+		} else {
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$2$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
+					+ "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+			
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+					+ "$PlayerImage$2$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
+					+ team.getTeamBadge() + "\\" + "RIGHT\\" + playerDatas.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
 		}
 		
-		if(playerData.getRole().equalsIgnoreCase("BATSMAN") || playerData.getRole().equalsIgnoreCase("BAT/KEEPER")) {
-			if(playerData.getBattingStyle().equalsIgnoreCase("RHB")) {
-				which_role = "Batsman";
-			}else if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
-				which_role = "Batsman_Lefthand";
-			}
-		}else if(playerData.getRole().equalsIgnoreCase("BOWLER")) {
-			if(playerData.getBowlingStyle() == null) {
-				which_role = "Bowler";
-			}else {
-				switch(playerData.getBowlingStyle()) {
-				case "RFM": case "RF": case "RMF": case "RM": case "RSM": case "LF": case "LFM": case "LMF": case "LM":
-					which_role = "FastBowler";
-					break;
-				case "LSL": case "WSL": case "LCH": case "RLG": case "WSR": case "LSO":
-					which_role = "SpinBowler";
-					break;
-				case "ROB":
-					which_role = "Off_Spin";
-					break;
-				case "RLB":
-					which_role = "Leg_Spin";
-					break;
-				}
-			}
-		}else if(playerData.getRole().equalsIgnoreCase("ALL-ROUNDER")) {
-			if(playerData.getBowlingStyle() == null) {
-				if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
-					which_role = "Off_Spin_Allrounder_Left";
-				}else {
-					which_role = "FastBowlerAllrounder";
-				}
-			}else {
-				switch (playerData.getBowlingStyle().toUpperCase()) {
-				case "RFM": case "RF": case "RMF": case "RM": case "RSM": case "LF": case "LFM": case "LMF": case "LM":
-					if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
-						which_role = "Pace_BowlerAllrounerLeftHand";
-					}else {
-						which_role = "FastBowlerAllrounder";
-					}
-					break;
-
-				case "ROB": case "RLB": case "LSL": case "WSL": case "LCH": case "RLG": case "WSR": case "LSO":
-					if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
-						which_role = "Off_Spin_Allrounder_Left";
-					}else {
-						which_role = "Off_Spin_Bat";
-					}
-					break;
-				}
-			}
-		}
 		
-		if(playerData.getRole().equalsIgnoreCase("Batsman") || playerData.getRole().equalsIgnoreCase("Bat/Keeper")) {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Role$txt_Role*GEOM*TEXT SET " + "BATTER" + "\0", print_writers);
-		}else {
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-					+ "$Player1$Role$txt_Role*GEOM*TEXT SET " + playerData.getRole().toUpperCase() + "\0", print_writers);
-		}
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
-				+ "$Player1$Role$img_Flag*TEXTURE*IMAGE SET " + icon_path + which_role + "\0", print_writers);
+		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact_In_OUT"
+				+ "$Info5$txt_Info*GEOM*TEXT SET " + playerDatas.getTicker_name() + "\0", print_writers);
+		
+		//------------------------------------------------------------------------//
+		
+//		if(playerData.getRole().equalsIgnoreCase("Batsman") || playerData.getRole().equalsIgnoreCase("Bat/Keeper")) {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Role$txt_Role*GEOM*TEXT SET " + "BATTER" + "\0", print_writers);
+//		}else {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Role$txt_Role*GEOM*TEXT SET " + playerData.getRole().toUpperCase() + "\0", print_writers);
+//		}
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//				+ "$Player1$Role$img_Flag*TEXTURE*IMAGE SET " + icon_path + which_role + "\0", print_writers);
+		
+		
+		
+//		if(!which_graphics_onscreen.equalsIgnoreCase("IMPACT")) {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Icon$img_Icon*TEXTURE*IMAGE SET " +  ILT20_ICONS + "Impact" + "\0", print_writers);
+//		}else {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Icon$img_Icon*TEXTURE*IMAGE SET " +  ILT20_ICONS + "SUB" + "\0", print_writers);
+//		}
+//		
+//		Team team = cricketService.getTeams().stream().filter(tm -> tm.getTeamId() == teamID).findAny().orElse(null);
+//		Player playerData = cricketService.getAllPlayer().stream().filter(plyr -> plyr.getPlayerId() == playerid).findAny().orElse(null);
+//		
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+//				+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+//				+ "*FUNCTION*Omo*vis_con SET 19\0", print_writers);
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+//				+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+//		
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//				+ "$LeftPanelAll$LogoAll$LogoGrp$Side1$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + team.getTeamBadge() + "\0", print_writers);
+//		
+//		//base colour
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+//				+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + team.getTeamBadge() + "\0", print_writers);
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+//				+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + team.getTeamBadge() + "\0", print_writers);
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+//				+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + team.getTeamBadge() + "\0", print_writers);
+//		
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//				+ "$Player1$Flag$img_Flag*TEXTURE*IMAGE SET " + ILT20_FLAG + team.getTeamBadge() + "\0", print_writers);
+//		
+//		if (config.getPrimaryIpAddress().equalsIgnoreCase("LOCALHOST")) {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+//			
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + ILT20_LOCAL_PHOTO_PATH + team.getTeamBadge() + "\\" + "LEFT\\" 
+//					+ playerData.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+//		} else {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
+//					+ "Blank" + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+//			
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Image$img_Player*TEXTURE*IMAGE SET " + "\\\\" + config.getPrimaryIpAddress() + "\\\\" + ILT20_PHOTO_PATH 
+//					+ team.getTeamBadge() + "\\" + "LEFT\\" + playerData.getPhoto() + CricketUtil.PNG_EXTENSION + "\0", print_writers);
+//		}
+//		
+//		
+//		if(playerData.getSurname() != null) {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$PlayerName$txt_FirstName*GEOM*TEXT SET " + playerData.getFirstname() + "\0", print_writers);
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$PlayerName$txt_LastName*GEOM*TEXT SET " + playerData.getSurname() + "\0", print_writers);
+//		}else {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$PlayerName$txt_FirstName*GEOM*TEXT SET " + playerData.getFirstname() + "\0", print_writers);
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$PlayerName$txt_LastName*GEOM*TEXT SET " + "" + "\0", print_writers);
+//		}
+//		
+//		if(playerData.getRole().equalsIgnoreCase("BATSMAN") || playerData.getRole().equalsIgnoreCase("BAT/KEEPER")) {
+//			if(playerData.getBattingStyle().equalsIgnoreCase("RHB")) {
+//				which_role = "Batsman";
+//			}else if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
+//				which_role = "Batsman_Lefthand";
+//			}
+//		}else if(playerData.getRole().equalsIgnoreCase("BOWLER")) {
+//			if(playerData.getBowlingStyle() == null) {
+//				which_role = "Bowler";
+//			}else {
+//				switch(playerData.getBowlingStyle()) {
+//				case "RFM": case "RF": case "RMF": case "RM": case "RSM": case "LF": case "LFM": case "LMF": case "LM":
+//					which_role = "FastBowler";
+//					break;
+//				case "LSL": case "WSL": case "LCH": case "RLG": case "WSR": case "LSO":
+//					which_role = "SpinBowler";
+//					break;
+//				case "ROB":
+//					which_role = "Off_Spin";
+//					break;
+//				case "RLB":
+//					which_role = "Leg_Spin";
+//					break;
+//				}
+//			}
+//		}else if(playerData.getRole().equalsIgnoreCase("ALL-ROUNDER")) {
+//			if(playerData.getBowlingStyle() == null) {
+//				if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
+//					which_role = "Off_Spin_Allrounder_Left";
+//				}else {
+//					which_role = "FastBowlerAllrounder";
+//				}
+//			}else {
+//				switch (playerData.getBowlingStyle().toUpperCase()) {
+//				case "RFM": case "RF": case "RMF": case "RM": case "RSM": case "LF": case "LFM": case "LMF": case "LM":
+//					if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
+//						which_role = "Pace_BowlerAllrounerLeftHand";
+//					}else {
+//						which_role = "FastBowlerAllrounder";
+//					}
+//					break;
+//
+//				case "ROB": case "RLB": case "LSL": case "WSL": case "LCH": case "RLG": case "WSR": case "LSO":
+//					if(playerData.getBattingStyle().equalsIgnoreCase("LHB")) {
+//						which_role = "Off_Spin_Allrounder_Left";
+//					}else {
+//						which_role = "Off_Spin_Bat";
+//					}
+//					break;
+//				}
+//			}
+//		}
+//		
+//		if(playerData.getRole().equalsIgnoreCase("Batsman") || playerData.getRole().equalsIgnoreCase("Bat/Keeper")) {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Role$txt_Role*GEOM*TEXT SET " + "BATTER" + "\0", print_writers);
+//		}else {
+//			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//					+ "$Player1$Role$txt_Role*GEOM*TEXT SET " + playerData.getRole().toUpperCase() + "\0", print_writers);
+//		}
+//		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Impact"
+//				+ "$Player1$Role$img_Flag*TEXTURE*IMAGE SET " + icon_path + which_role + "\0", print_writers);
 	}
 	
 	public void populateFFLineupILT(List<PrintWriter> print_writers,int teamID,MatchAllData match, String session_selected_broadcaster, Configuration config) throws InterruptedException, IOException 
@@ -10080,5 +10773,39 @@ public class ILT20_BIGSCREEN extends Scene{
 			}
 		}
 		return null;
+	}
+	
+	public JsonNode getLeaderBoard(String beltName) throws Exception {
+	    String url = "https://dz8zbd8amw7pd.cloudfront.net/ILT20/feeds/Comp/3472/LeaderBoard" + beltName + ".json";
+	    Path folder = Paths.get("C:\\Sports\\Cricket\\BigScreen");
+	    Path file = folder.resolve("LeaderBoard" + beltName + ".json");
+	    Path tmp = folder.resolve("LeaderBoard" + beltName + ".json.tmp");
+
+	    Files.createDirectories(folder);
+
+	    // Step 1: download and save to folder
+	    HttpRequest request = HttpRequest.newBuilder()
+	            .uri(URI.create(url))
+	            .header("Accept", "application/json")
+	            .header("User-Agent", "Mozilla/5.0")
+	            .GET()
+	            .build();
+
+	    HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+	    if (response.statusCode() != 200) {
+	        throw new RuntimeException("HTTP " + response.statusCode());
+	    }
+
+	    String body = response.body().trim();
+	    // strip JSONP wrapper if present
+	    if (!body.startsWith("{") && !body.startsWith("[")) {
+	        body = body.substring(body.indexOf('(') + 1, body.lastIndexOf(')'));
+	    }
+
+	    Files.writeString(tmp, body, StandardCharsets.UTF_8);
+	    Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+
+	    // Step 2: read from the saved file
+	    return MAPPER.readTree(Files.readString(file, StandardCharsets.UTF_8));
 	}
 }

@@ -1997,6 +1997,12 @@ function processUserSelectionData(whatToProcess, dataToProcess) {
 							addItemsToList('THISSERIES_BALL-STATS-OPTIONS', session_match);
 							//addItemsToList('POPULATE-THISSERIES-STATS',null);
 							break;
+						case 'ILT20_BIGSCREEN':
+							$("#captions_div").hide();
+							$("#cancel_match_setup_btn").hide();
+							$("#expiry_message").hide();
+							addItemsToList('BELT-OPTIONS', null);
+							break;	
 					}
 					break;
 				case 'Control_F8'://Ctrl+f THIS_SERIES_BALL
@@ -3759,7 +3765,7 @@ function processUserSelection(whichInput) {
 		case 'populate_lineupimage_icc_btn': case 'populate_iccbowlerfig_btn': case 'populate_playername_icc_btn': case 'changeon_teamname_icc_btn': case 'changeon_video_icc_btn':
 		case 'targetfull_icc_graphic_btn': case 'equationshort_icc_graphic_btn': case 'populate_wagon_btn': //case 'populate_review_icc_bs_btn':	
 		case 'populate_lineuplong_icc_btn': case 'review_icc_graphic_btn': case 'populate_image_4_3_btn': case 'populate_image_16_9_btn': case 'populate_lt_graphics': case 'populate_ff_graphics':
-		case 'populate_ff_summary_graphics':case 'populate_ff_keyPlayer_graphics':case"populate_highest_btn":case"populate_bestfig_btn":
+		case 'populate_ff_summary_graphics':case 'populate_ff_keyPlayer_graphics':case"populate_highest_btn":case"populate_bestfig_btn": case 'populate_belt_btn':
 		case 'projected_icc_score_graphic_btn': case 'populate_iccgroup_btn': case 'imageloop_icc_graphic_btn': case 'wicket_icc_graphic_btn': case 'duck_icc_graphic_btn':
 		case 'wide_icc_graphic_btn': case 'populate_imagedropdown_btn': case 'quickhowout_icc_graphic_btn': case 'populate_weather_icc_bs_btn':
 		case 'populate_playervideo_icc_btn': case 'populate_longlineup_icc_btn': case 'six_distance_auto_icc_graphic_btn': case 'populate_fantasydropdown_btn':
@@ -3771,6 +3777,9 @@ function processUserSelection(whichInput) {
 		case "powerplay_lt_graphic_btn": case 'points_icc_graphic_btn': case 'result_icc_graphic_btn': case 'populate_LastXBalls_VR_btn': case 'populate_pitch_map_btn': case 'Phase_comp_icc_graphic_btn':
 			processWaitingButtonSpinner('START_WAIT_TIMER');
 			switch ($(whichInput).attr('name')) {
+				case 'populate_belt_btn':
+					processCricketProcedures('POPULATE-BELT');
+					break;
 				case 'populate_LastXBalls_VR_btn':
 					processCricketProcedures('POPULATE-LASTXBALLS_VR');
 					break;
@@ -7614,6 +7623,9 @@ function processCricketProcedures(whatToProcess) {
 					break;	
 			}
 			break;
+		case 'POPULATE-BELT':
+			valueToProcess = $('#selectBelt option:selected').val();
+			break;	
 		case 'POPULATE-ORANGE_CAP_HONOUR':
 			valueToProcess = '/Default/MPL/Image_Play' + ',' + 'orange' + ',' + document.getElementById('which_keypress').value;
 			break;
@@ -16198,7 +16210,7 @@ function processCricketProcedures(whatToProcess) {
 				case 'POPULATE-L3-TARGET': case 'POPULATE-FF-TARGET': case 'POPULATE-FF-PARTNERSHIP': case 'POPULATE-LT-MANHATTAN':
 				case 'POPULATE-EQUATION-FF': case "POPULATE-BUG_POWERPLAY": case 'POPULATE-BUG_PARTNERSHIP': case 'POPULATE-LT-BUG_HIGHLIGHT': //case 'POPULATE-LOF_SCORECARD': case 'POPULATE-LOF_BOWLINGCARD':
 				case 'POPULATE-ICC_TEAM-BOUNDARY': case 'POPULATE-ICC_MATCHSUMMARY':case "POPULATE-FF-DB-LEADERBOARD":
-				case "POPULATE-BUG-TARGET": case 'POPULATE-FF_PLAY': case 'POPULATE-BUG-EQUATION':
+				case "POPULATE-BUG-TARGET": case 'POPULATE-FF_PLAY': case 'POPULATE-BUG-EQUATION': case 'POPULATE-BELT':
 				case 'POPULATE-TOURNAMENT_BATTING': case 'POPULATE-TOURNAMENT_BOWLING': case 'POPULATE-TOURNAMENT_TEAM': case 'POPULATE-TEAM_TOURNAMENT':
 				
 					if (document.getElementById('which_keypress').value == 0) {
@@ -16219,6 +16231,9 @@ function processCricketProcedures(whatToProcess) {
 								
 							}
 							switch (whatToProcess) {
+								case 'POPULATE-BELT':
+									processCricketProcedures('ANIMATE-IN-BELT');
+									break;
 								case 'POPULATE-MISSION':
 									processCricketProcedures('ANIMATE-IN-MISSION');
 									break;
@@ -25238,7 +25253,7 @@ function addItemsToList(whatToProcess, dataToProcess) {
 		case 'L3SEASONPROFILE-OPTIONS': case 'MOST_LEADERBOARD-OPTIONS': case 'TEAMNAME-OPTIONS': case 'PLAYERNAME-OPTIONS': case 'LINEUP-ICC-OPTIONS':
 		case 'LINEUPIMAGE-ICC-OPTIONS': case 'ICCBOWLERFIG-OPTIONS': case 'LINEUPLONG-ICC-OPTIONS': case 'IMAGEDROPDOWN-OPTIONS': case 'PLAYERVIDEO-OPTIONS':
 		case 'LONGLINEUP-ICC-OPTIONS': case 'BOWLINGCARD-ICC-OPTIONS': case 'FANTASYDROPDOWN-OPTIONS':case 'LEADERBOARD_TEAM-OPTIONS':
-		case 'L3SEASONPROFILE-OPTIONS': case 'TICKERBOWLERPROFILE-OPTIONS': case 'NAMESUPER_SINGLELINE-OPTIONS':
+		case 'L3SEASONPROFILE-OPTIONS': case 'TICKERBOWLERPROFILE-OPTIONS': case 'NAMESUPER_SINGLELINE-OPTIONS': case 'BELT-OPTIONS':
 		case 'MOST_RUNS-LEADERBOARD-OPTIONS': case 'FF-LINEUP-ILT-OPTIONS':
 			switch ($('#selected_broadcaster').val().toUpperCase()) {
 				case 'BUKHATIR': case 'GPCL': case 'ACC': case 'NEPAL_T20': case 'ASSAM': case 'EVEREST_NEPAL_T20': case 'THAILAND': case 'DOAD_LLC': case 'KERALA_T20':
@@ -25262,6 +25277,35 @@ function addItemsToList(whatToProcess, dataToProcess) {
 
 					row = tbody.insertRow(tbody.rows.length);
 					switch (whatToProcess) {
+						case 'BELT-OPTIONS':
+							select = document.createElement('select');
+							select.id = 'selectBelt';
+							select.name = select.id;
+
+							option = document.createElement('option');
+							option.value = 'GREEN_BELT';
+							option.text = 'GREEN BELT';
+							select.appendChild(option);
+
+							option = document.createElement('option');
+							option.value = 'RED_BELT';
+							option.text = 'RED BELT';
+							select.appendChild(option);
+							
+							option = document.createElement('option');
+							option.value = 'WHITE_BELT';
+							option.text = 'WHITE BELT';
+							select.appendChild(option);
+							
+							option = document.createElement('option');
+							option.value = 'BLUE_BELT';
+							option.text = 'BLUE BELT';
+							select.appendChild(option);
+
+							select.setAttribute('onchange', "processUserSelection(this)");
+							row.insertCell(cellCount).appendChild(select);
+							cellCount = cellCount + 1;
+							break;
 						case'BEST_FIGURES_GRAPHICS-OPTIONS':case"HEIGHEST_INDIVIDUAL_SCORE-OPTIONS":
 						
 						select = document.createElement('select');
@@ -32414,6 +32458,10 @@ function addItemsToList(whatToProcess, dataToProcess) {
 					option = document.createElement('input');
 					option.type = 'button';
 					switch (whatToProcess) {
+						case 'BELT-OPTIONS':
+							option.name = 'populate_belt_btn';
+							option.value = 'Populate';
+							break;
 						case'BEST_FIGURES_GRAPHICS-OPTIONS':
 							option.name = 'populate_bestfig_btn';
 							option.value = 'Populate';

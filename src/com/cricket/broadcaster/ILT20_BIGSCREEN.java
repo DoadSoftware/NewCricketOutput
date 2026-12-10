@@ -134,16 +134,6 @@ public class ILT20_BIGSCREEN extends Scene{
 			Configuration config,List<DuckWorthLewis> dls) throws InterruptedException, IOException
 	{
 		
-		if(which_graphics_onscreen.equalsIgnoreCase("INFO") && infobar.isInfobar_on_screen() == true) {
-			infobar = populateInfo(infobar, print_writer,true,match, session_selected_broadcaster);
-			infobar = populateVizInfobarMiddle(infobar, true, print_writer, match, session_selected_broadcaster);
-		}//getScorebug_last_value
-		
-		if(which_graphics_onscreen.equalsIgnoreCase("SCOREBUG") && infobar.isInfobar_on_screen() == true) {
-			infobar = populateScorebug(print_writer.get(0), true, match, session_selected_broadcaster);
-			infobar = populateScorebugChangeOn(print_writer.get(0), infobar.getScorebug_last_value(), match, session_selected_broadcaster);
-		}
-		
 		if(which_graphics_onscreen.equalsIgnoreCase("ICC_MATCHSUMMARY")) {
 			populateMatchSummary(print_writer, true, inning_no, match, cricketService.getAllPlayer(), session_selected_broadcaster);
 		}
@@ -276,15 +266,15 @@ public class ILT20_BIGSCREEN extends Scene{
 			populateTeamBoundary(print_writer,false,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster);
 		}
 		
-		if(which_graphics_onscreen.equalsIgnoreCase("ICC_BATSMAN-STATS")) {	
-			populateBatsmanStats(print_writer, true, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
-					cricketService.getAllPlayer(), cricketService.getTeams(), match, session_selected_broadcaster, config);
-		}
-		
-		if(which_graphics_onscreen.equalsIgnoreCase("ICC_BOWLER-STATS")) {
-			populateBowlerStats(print_writer, true, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
-					cricketService.getAllPlayer(), cricketService.getTeams(), match, session_selected_broadcaster, config);
-		}
+//		if(which_graphics_onscreen.equalsIgnoreCase("ICC_BATSMAN-STATS")) {	
+//			populateBatsmanStats(print_writer, true, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
+//					cricketService.getAllPlayer(), cricketService.getTeams(), match, session_selected_broadcaster, config);
+//		}
+//		
+//		if(which_graphics_onscreen.equalsIgnoreCase("ICC_BOWLER-STATS")) {
+//			populateBowlerStats(print_writer, true, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
+//					cricketService.getAllPlayer(), cricketService.getTeams(), match, session_selected_broadcaster, config);
+//		}
 		
 //		CricketFunctions.getInteractive(match);
 		return infobar;
@@ -5801,9 +5791,9 @@ public class ILT20_BIGSCREEN extends Scene{
 		}
 		
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Profile$Data$PlayerInfo"
-				+ "$txt_Age*GEOM*TEXT SET " + (plyr.getAge() != null ?plyr.getAge():"") + "\0", print_writers);
+				+ "$txt_Age*GEOM*TEXT SET \0", print_writers);
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Profile$Data$PlayerInfo"
-				+ "$txt_Years*GEOM*TEXT SET "+(plyr.getAge() != null ?"YEARS":"")+"\0", print_writers);
+				+ "$txt_Years*GEOM*TEXT SET \0", print_writers);
 
 		switch(TypeofProfile.toUpperCase()) {
 		case CricketUtil.BATSMAN:

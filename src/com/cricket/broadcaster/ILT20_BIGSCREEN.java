@@ -264,7 +264,7 @@ public class ILT20_BIGSCREEN extends Scene{
 		}
 		
 		if(which_graphics_onscreen.equalsIgnoreCase("ICC_TEAM-BOUNDARY")) {
-			populateTeamBoundary(print_writer,false,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster);
+			populateTeamBoundary(print_writer,true,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster);
 		}
 		
 //		if(which_graphics_onscreen.equalsIgnoreCase("ICC_BATSMAN-STATS")) {	
@@ -859,6 +859,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePowerplay1(print_writer, match);
 				CutBack(print_writer, whatToProcess);
 				
@@ -868,6 +869,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePowerplay2(print_writer);
 				CutBack(print_writer, whatToProcess);
 				
@@ -877,6 +879,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePowerplay3(print_writer);
 				CutBack(print_writer, whatToProcess);
 				
@@ -886,6 +889,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateTeamName(print_writer,false,previousData.split(",")[0],match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -895,6 +899,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateToss(print_writer,false,match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -904,6 +909,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateSixDistance(print_writer,false,previousData.split(",")[0] , session_selected_broadcaster);
 				
 				CutBack(print_writer, whatToProcess);
@@ -914,6 +920,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateRunRate(print_writer,false,match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -923,6 +930,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateComparison(print_writer,false,match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -932,6 +940,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePhaseComparison(print_writer, false, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -941,6 +950,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateProjectedBs(print_writer,false,match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -981,6 +991,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateImpactPlayer(print_writer,Integer.valueOf(previousData.split(",")[0]),Integer.valueOf(previousData.split(",")[2]),Integer.valueOf(previousData.split(",")[1])
 						, match , cricketService, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -990,6 +1001,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateMatchID(print_writer, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -999,7 +1011,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
-				
+				update_gfx_screen = true;
 				if(previousData.split(",")[1].equalsIgnoreCase("THISSERIES")) {
 					populatePlayerProfileBat(print_writer, false, Integer.valueOf(previousData.split(",")[0]), previousData.split(",")[1], previousData.split(",")[2],
 							tournamentData, null, cricketService, match, session_selected_broadcaster, config);
@@ -1023,6 +1035,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateLineup(print_writer,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1035,6 +1048,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateFFLineupILT(print_writer,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
 				which_graphics_onscreen = "FF_LINEUP_ILT";
@@ -1043,6 +1057,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateExtras(print_writer, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1052,6 +1067,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateTeamBoundary(print_writer,false,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1061,6 +1077,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateBelt(print_writer,previousData.split(",")[0],config,cricketService);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1070,6 +1087,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateTargetFull(print_writer,false,match, session_selected_broadcaster,config);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1079,6 +1097,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateEquation(print_writer,false,match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1088,6 +1107,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateSpeed(print_writer, previousData.split(",")[0]);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1097,6 +1117,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateInfobar(infobar, print_writer, false, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1107,6 +1128,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateLineupLong(print_writer, false, Integer.valueOf(previousData.split(",")[0]), match, session_selected_broadcaster,
 						config, statistics, head_to_head, cricketService);
 				CutBack(print_writer, whatToProcess);
@@ -1117,6 +1139,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateDecision(print_writer, false, match, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1126,6 +1149,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateNextToBat(print_writer, false, match, session_selected_broadcaster, config, cricketService, head_to_head);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1135,6 +1159,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateOutNotDecision(print_writer,previousData.split(",")[0], session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1144,6 +1169,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateDlsParScore(print_writer, match, dls);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1153,6 +1179,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateMileStone(print_writer,false,Integer.valueOf(previousData.split(",")[0]),previousData.split(",")[1],previousData.split(",")[2],
 						previousData.split(",")[3],Integer.valueOf(previousData.split(",")[4]),match,cricketService.getAllPlayer(),cricketService.getTeams(), 
 						session_selected_broadcaster,config);
@@ -1164,6 +1191,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateBatsmanStats(print_writer, false, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
 						cricketService.getAllPlayer(), cricketService.getTeams(), match, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -1203,6 +1231,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateMatchSummary(print_writer, false, inning_no, match, cricketService.getAllPlayer(), session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1212,6 +1241,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateLongLineup(print_writer,false,Integer.valueOf(previousData.split(",")[0]),match, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1221,6 +1251,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateLineupImage(print_writer, false, Integer.valueOf(previousData.split(",")[0]), previousData.split(",")[1], match, 
 						session_selected_broadcaster, config, statistics, head_to_head, cricketService);
 				CutBack(print_writer, whatToProcess);
@@ -1231,6 +1262,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateTargetWithImgBs(print_writer, false, match, cricketService.getAllPlayer(), cricketService.getTeams(),
 						session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -1241,6 +1273,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateEquationWithImgBs(print_writer, false, match, cricketService.getAllPlayer(), cricketService.getTeams(),
 						session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -1251,6 +1284,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateFour(print_writer);
 				CutBack(print_writer, whatToProcess);
 				which_graphics_onscreen = "FOUR_ICC";
@@ -1259,6 +1293,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateSix(print_writer);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1268,6 +1303,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateWicket(print_writer);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1277,6 +1313,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateWide(print_writer);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1286,6 +1323,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateDuck(print_writer);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1295,6 +1333,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateHatTrick(print_writer,previousData);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1304,6 +1343,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateHatTrick(print_writer,previousData);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1322,6 +1362,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateImgline2FreeText(print_writer,false,previousData.split(",")[0],previousData.split(",")[1],
 						previousData.split(",")[2] ,cricketService.getTeams(),  session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
@@ -1332,6 +1373,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateline2FreeText(print_writer,false,previousData.split(",")[0],previousData.split(",")[1] , session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1342,7 +1384,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
-
+				update_gfx_screen = true;
 				String text = (previousData == null) ? "" : previousData.trim();
 			    String[] words = text.isEmpty() ? new String[0] : text.split("\\s+");
 				String l1 = words.length > 0 ? words[0] : "";
@@ -1360,6 +1402,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateMatchIDWithImgBs(print_writer,false,match,cricketService.getAllPlayer(),cricketService.getTeams(),
 						session_selected_broadcaster,config);
 				CutBack(print_writer, whatToProcess);
@@ -1370,6 +1413,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateReview(print_writer, false, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1379,6 +1423,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePartnership(print_writer, false, cricketService.getAllPlayer(), cricketService.getTeams(), match, 
 						session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -1409,6 +1454,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateEquationShort(print_writer, false, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1418,6 +1464,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populateTarget(print_writer, false, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1427,6 +1474,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePhaseBy(print_writer, Integer.valueOf(previousData.split(",")[0]), match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1436,6 +1484,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePlayerBatAndBowlStyle(print_writer, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
 						"BAT", match, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -1446,6 +1495,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				populatePlayerBatAndBowlStyle(print_writer, Integer.valueOf(previousData.split(",")[0]), Integer.valueOf(previousData.split(",")[1]),
 						"BOWL", match, session_selected_broadcaster, config);
 				CutBack(print_writer, whatToProcess);
@@ -1456,7 +1506,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
-				
+				update_gfx_screen = true;
 				LeagueTable group = null;
 				String groups = "";
 				switch (whatToProcess.toUpperCase()) {
@@ -1489,6 +1539,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				ChangeOn(print_writer, whatToProcess);
 				TimeUnit.MILLISECONDS.sleep(3000);
 				which_side = 1;
+				update_gfx_screen = true;
 				popualteResult(print_writer, match, session_selected_broadcaster);
 				CutBack(print_writer, whatToProcess);
 				
@@ -1511,6 +1562,7 @@ public class ILT20_BIGSCREEN extends Scene{
 				processAnimation("FRONT", print_writer, "LogoAnimation", "START");
 
 				which_graphics_onscreen = "LOGO";
+				update_gfx_screen = false;
 				break;
 			case "ANIMATE-OUT-SCOREBUG":
 				print_writer.get(0).println("LAYER1*EVEREST*STAGE*DIRECTOR*Out START;");
@@ -1555,7 +1607,7 @@ public class ILT20_BIGSCREEN extends Scene{
 						which_side = 1;
 						populateLogo(print_writer, 1);
 						CutBack(print_writer, "LOGO");
-						
+						update_gfx_screen = false;
 						which_graphics_onscreen = "LOGO";
 						break;
 				}
@@ -7242,40 +7294,84 @@ public class ILT20_BIGSCREEN extends Scene{
 		switch (session_selected_broadcaster.toUpperCase()) {
 		case "ILT20_BIGSCREEN":
 			
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
-					+ "*FUNCTION*Omo*vis_con SET 5\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
-					+ "*FUNCTION*Omo*vis_con SET 10\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
-					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
 			
+			
+			if(is_this_updating == false) {
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+						+ "*FUNCTION*Omo*vis_con SET 5\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+						+ "*FUNCTION*Omo*vis_con SET 10\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+						+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+			}
 			for(Inning inn : match.getMatch().getInning()) {
 				if(inn.getInningNumber() == inning) {
-					if(inn.getBatting_team().getTeamName4().equalsIgnoreCase(match.getSetup().getHomeTeam().getTeamName4())){
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$TeamLogo"
-								+ "$txt_CountryName*GEOM*TEXT SET " + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-								+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-								+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-								+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
-						
-					}else {
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$TeamLogo"
-								+ "$txt_CountryName*GEOM*TEXT SET " + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-								+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-								+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
-						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-								+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
-						
+					if(is_this_updating == false) {
+						if(inn.getBatting_team().getTeamName4().equalsIgnoreCase(match.getSetup().getHomeTeam().getTeamName4())){
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$TeamLogo"
+									+ "$txt_CountryName*GEOM*TEXT SET " + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							
+						}else {
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$TeamLogo"
+									+ "$txt_CountryName*GEOM*TEXT SET " + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							
+						}
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+								+ "$Style5$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side 
+								+ "$Boundaries$img_Text1*TEXTURE*IMAGE SET " + ILT20_TEXT1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
 					}
-					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
-							+ "$Style5$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
-					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side 
-							+ "$Boundaries$img_Text1*TEXTURE*IMAGE SET " + ILT20_TEXT1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+					if(update_gfx_screen == true) {
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+								+ "*FUNCTION*Omo*vis_con SET 5\0", print_writers);
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+								+ "*FUNCTION*Omo*vis_con SET 10\0", print_writers);
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+								+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+						
+						
+						if(inn.getBatting_team().getTeamName4().equalsIgnoreCase(match.getSetup().getHomeTeam().getTeamName4())){
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$TeamLogo"
+									+ "$txt_CountryName*GEOM*TEXT SET " + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getSetup().getHomeTeam().getTeamName4() + "\0", print_writers);
+							
+						}else {
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$TeamLogo"
+									+ "$txt_CountryName*GEOM*TEXT SET " + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+									+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getSetup().getAwayTeam().getTeamName4() + "\0", print_writers);
+							
+						}
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+								+ "$Style5$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+						CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side 
+								+ "$Boundaries$img_Text1*TEXTURE*IMAGE SET " + ILT20_TEXT1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+						
+						update_gfx_screen = false;
+					}
+					
+					
 					
 					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Boundaries$img_Text1$1"
 							+ "$txt_Name*GEOM*TEXT SET " + "FOURS" + "\0", print_writers);
@@ -8236,13 +8332,40 @@ public class ILT20_BIGSCREEN extends Scene{
 		} else if (match.getMatch().getInning() == null) {
 			this.status = "ERROR: MatchId's inning is null";
 		} else {
+			if(update_gfx_screen == true) {
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+						+ "*FUNCTION*Omo*vis_con SET 3\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+						+ "*FUNCTION*Omo*vis_con SET 12\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+						+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+				
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+						+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+						+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+						+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+				
+				update_gfx_screen = false;
+			}
 			
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
-					+ "*FUNCTION*Omo*vis_con SET 3\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
-					+ "*FUNCTION*Omo*vis_con SET 12\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
-					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+			if(is_this_updating ==false) {
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+						+ "*FUNCTION*Omo*vis_con SET 3\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+						+ "*FUNCTION*Omo*vis_con SET 12\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+						+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+				
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+						+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+						+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+						+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+			}
+			
 			
 			
 			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Equation$TeamLogo"
@@ -8257,12 +8380,7 @@ public class ILT20_BIGSCREEN extends Scene{
 			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle$Style3"
 					+ "$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
 			
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-					+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-					+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
-			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-					+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + match.getMatch().getInning().get(1).getBatting_team().getTeamBadge() + "\0", print_writers);
+			
 			
 			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Equation$Data$1"
 					+ "$txt_StatHead*GEOM*TEXT SET " + "NEED" + "\0", print_writers);
@@ -8419,6 +8537,7 @@ public class ILT20_BIGSCREEN extends Scene{
 	private void populateEquationWithImgBs(List<PrintWriter> print_writers, boolean is_this_updating, MatchAllData match, List<Player> allPlayers, List<Team> teams, 
 			String broadcaster,Configuration config) throws InterruptedException {
 		
+		if(update_gfx_screen == true) {
 			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
 					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
 			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
@@ -8432,7 +8551,23 @@ public class ILT20_BIGSCREEN extends Scene{
 					+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "EVENT" + "\0", print_writers);
 			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
 					+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + "EVENT" + "\0", print_writers);
+			
+			update_gfx_screen = false;
+		}
 		if(is_this_updating == false) {
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+					+ "*FUNCTION*Omo*vis_con SET 13\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+			
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+					+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + "EVENT" + "\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+					+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + "EVENT" + "\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+					+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + "EVENT" + "\0", print_writers);
 			for(Player plyr : match.getSetup().getHomeSquad()) {
 				if(plyr.getCaptainWicketKeeper() != null) {
 					if(plyr.getCaptainWicketKeeper().equalsIgnoreCase(CricketUtil.CAPTAIN) || plyr.getCaptainWicketKeeper().equalsIgnoreCase("CAPTAIN_WICKET_KEEPER")) {
@@ -8956,12 +9091,16 @@ public class ILT20_BIGSCREEN extends Scene{
 			String session_selected_broadcaster, Configuration config) throws InterruptedException, IOException 
 	{
 		String impactType = "";
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
-				+ "*FUNCTION*Omo*vis_con SET 4\0", print_writers);
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
-				+ "*FUNCTION*Omo*vis_con SET 22\0", print_writers);
-		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
-				+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+		
+		
+		if(is_this_updating == false) {
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+					+ "*FUNCTION*Omo*vis_con SET 4\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+					+ "*FUNCTION*Omo*vis_con SET 22\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+		}
 		
 		//header data
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$Style4$Team1$txt_TeamFirstName"
@@ -8977,13 +9116,34 @@ public class ILT20_BIGSCREEN extends Scene{
 				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$Style4"
 						+ "$img_Logo*TEXTURE*IMAGE SET " + ILT20_LOGO + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
 				
-				//base colour
-				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-						+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
-				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-						+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
-				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
-						+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+				
+				if(update_gfx_screen == true) {
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+							+ "*FUNCTION*Omo*vis_con SET 4\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+							+ "*FUNCTION*Omo*vis_con SET 22\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+							+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+					
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+					
+					update_gfx_screen = false;
+				}
+				
+				if(is_this_updating == false) {
+					//base colour
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base1*TEXTURE*IMAGE SET " + ILT20_BASE1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base2*TEXTURE*IMAGE SET " + ILT20_BASE2 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+					CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$BaseAll$Side" + which_side 
+							+ "$img_Base3*TEXTURE*IMAGE SET " + ILT20_BASE3 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
+				}
 				
 				CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$Partnership$Partnership"
 						+ "$Row1$Name_grp$img_Text1*TEXTURE*IMAGE SET " + ILT20_TEXT1 + inn.getBatting_team().getTeamBadge() + "\0", print_writers);
@@ -9131,6 +9291,18 @@ public class ILT20_BIGSCREEN extends Scene{
 	public void populateDlsParScore(List<PrintWriter> print_writers, MatchAllData match, List<DuckWorthLewis> dls) throws InterruptedException, IOException 
 	{
 		int balls = 0, overs = 0;
+		
+		if(update_gfx_screen == true) {
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
+					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Main$Side" + which_side + "$select_Graphics"
+					+ "*FUNCTION*Omo*vis_con SET 11\0", print_writers);
+			CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Footer$Side" + which_side + "$select_FooterType"
+					+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
+			
+			update_gfx_screen = false;
+		}
+		
 		
 		CricketFunctions.DoadWriteCommandToAllViz("-1 RENDERER*FRONT_LAYER*TREE*$gfx_BigScreen$Header$Side" + which_side + "$select_HeaderStyle"
 				+ "*FUNCTION*Omo*vis_con SET 0\0", print_writers);
